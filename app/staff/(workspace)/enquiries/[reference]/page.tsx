@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { enquirySourceLabel } from "@/app/_components/enquiry-fields";
 import { trips } from "@/app/_components/trips";
 import { readStaffEnquiry } from "@/app/_data/staff-enquiries";
 import { queueSearch, readQueueFilters } from "@/app/staff/enquiry-status";
@@ -54,9 +55,9 @@ async function EnquiryDetail({ params, searchParams }: Props) {
             <div><dt>Travellers</dt><dd>{enquiry.traveller_count}</dd></div>
             <div><dt>Email</dt><dd><a className="text-link" href={`mailto:${encodeURIComponent(enquiry.contact_email).replace("%40", "@")}`}>{enquiry.contact_email}</a></dd></div>
             <div><dt>Received</dt><dd><QueueTime value={enquiry.created_at} /></dd></div>
-            <div><dt>Source</dt><dd>{enquiry.source === "website" ? "Website" : enquiry.source}</dd></div>
+            <div><dt>Source</dt><dd>{enquirySourceLabel(enquiry.source)}</dd></div>
           </dl>
-          <h3>Traveller message</h3>
+          <h3>{enquiry.created_by_name ? "Request details" : "Traveller message"}</h3>
           <p className="staff-message">{enquiry.message ?? "No message provided."}</p>
         </section>
         <section className="staff-panel staff-detail-panel" aria-labelledby="activity">
@@ -70,7 +71,10 @@ async function EnquiryDetail({ params, searchParams }: Props) {
                 {event.note && <p className="staff-message">{event.note}</p>}
               </li>
             ))}
-            <li><strong>Enquiry received</strong><p><QueueTime value={enquiry.created_at} /></p></li>
+            <li>
+              <strong>{enquiry.created_by_name ? "Enquiry logged" : "Enquiry received"}</strong>
+              <p>{enquiry.created_by_name && <>{enquiry.created_by_name} · </>}<QueueTime value={enquiry.created_at} /></p>
+            </li>
           </ol>
         </section>
       </div>

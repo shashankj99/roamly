@@ -84,6 +84,7 @@ const migrations = [
       confirmed_at TEXT NOT NULL
     ) STRICT;
   `,
+  `ALTER TABLE package_enquiries ADD COLUMN created_by_staff_id INTEGER REFERENCES staff_users (id);`,
 ];
 
 let database: DatabaseSync | undefined;

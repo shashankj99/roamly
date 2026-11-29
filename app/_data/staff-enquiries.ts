@@ -23,6 +23,7 @@ type Enquiry = QueueEntry & {
   preferred_date: string | null;
   message: string | null;
   source: string;
+  created_by_name: string | null;
 };
 
 type Event = { id: string; name: string; status: string; note: string | null; created_at: string };
@@ -56,9 +57,10 @@ export async function readStaffEnquiry(reference: string) {
 
   const database = getDatabase();
   const enquiry = database.prepare(`
-    SELECT id, reference, package_slug, contact_name, contact_email, preferred_date, traveller_count,
-           message, source, status, created_at
-    FROM package_enquiries WHERE reference = ?
+    SELECT e.id, e.reference, e.package_slug, e.contact_name, e.contact_email, e.preferred_date,
+           e.traveller_count, e.message, e.source, e.status, e.created_at, staff.name AS created_by_name
+    FROM package_enquiries AS e LEFT JOIN staff_users AS staff ON staff.id = e.created_by_staff_id
+    WHERE e.reference = ?
   `).get(reference) as Enquiry | undefined;
   if (!enquiry) return null;
 

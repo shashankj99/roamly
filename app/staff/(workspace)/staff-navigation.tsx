@@ -1,17 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { useSelectedLayoutSegment } from "next/navigation";
+import { usePathname } from "next/navigation";
 
-export function StaffNavigationLinks({ section }: { section?: string | null }) {
+const enquiriesPath = "/staff/enquiries";
+const newEnquiryPath = "/staff/enquiries/new";
+const bookingsPath = "/staff/bookings";
+
+export function StaffNavigationLinks({ pathname }: { pathname?: string }) {
+  const inEnquiries = pathname === enquiriesPath || pathname?.startsWith(`${enquiriesPath}/`);
+
   return (
     <nav className="staff-nav" aria-label="Staff navigation">
-      <Link href="/staff/enquiries" aria-current={section === "enquiries" ? "location" : undefined} prefetch={false}>Enquiries</Link>
-      <Link href="/staff/bookings" aria-current={section === "bookings" ? "page" : undefined} prefetch={false}>Bookings</Link>
+      <details className="staff-nav-group">
+        <summary data-active={inEnquiries || undefined}>Enquiries</summary>
+        <ul className="staff-nav-submenu">
+          <li>
+            <Link href={enquiriesPath} aria-current={pathname === enquiriesPath ? "page" : undefined} prefetch={false}>View Enquiries</Link>
+          </li>
+          <li>
+            <Link href={newEnquiryPath} aria-current={pathname === newEnquiryPath ? "page" : undefined} prefetch={false}>Create New Enquiry</Link>
+          </li>
+        </ul>
+      </details>
+      <Link href={bookingsPath} aria-current={pathname === bookingsPath ? "page" : undefined} prefetch={false}>Bookings</Link>
     </nav>
   );
 }
 
 export function StaffNavigation() {
-  return <StaffNavigationLinks section={useSelectedLayoutSegment()} />;
+  return <StaffNavigationLinks pathname={usePathname()} />;
 }

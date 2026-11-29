@@ -36,7 +36,7 @@
 
 .staff-nav { display: flex; flex-direction: column; gap: 4px; }
 
-.staff-nav a, .staff-public-link {
+.staff-nav a, .staff-nav summary, .staff-public-link {
   display: flex;
   min-height: 44px;
   align-items: center;
@@ -44,13 +44,27 @@
   font-weight: 700;
 }
 
-.staff-nav a[aria-current] {
+.staff-nav a[aria-current], .staff-nav summary[data-active] {
   border-radius: 8px;
   background: #dcece2;
   color: var(--brand-active);
 }
 
-.staff-nav a:hover { text-decoration: underline; }
+.staff-nav :is(a, summary):hover { text-decoration: underline; }
+
+.staff-nav summary { justify-content: space-between; gap: 9px; cursor: pointer; list-style: none; }
+.staff-nav summary::-webkit-details-marker { display: none; }
+.staff-nav summary::after {
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  content: "";
+}
+.staff-nav-group[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.staff-nav-submenu { margin: 4px 0 0 9px; padding-left: 5px; border-left: 1px solid var(--line); }
+.staff-nav-submenu a { font-size: 0.875rem; }
 
 .staff-public-link { margin-top: auto; color: var(--body); font-size: 0.9rem; }
 .staff-public-link:hover { text-decoration: underline; }
@@ -149,6 +163,19 @@
   .staff-workspace { display: flex; flex-direction: column; }
   .staff-sidebar { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 17px; border-right: 0; border-bottom: 1px solid #d4e0d8; }
   .staff-nav { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; }
+  .staff-nav-group { position: relative; }
+  .staff-nav-submenu {
+    position: absolute;
+    z-index: 2;
+    right: 0;
+    width: max-content;
+    margin: 4px 0 0;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: 0 8px 18px rgb(15 31 25 / 10%);
+  }
   .staff-public-link { display: none; }
   .staff-table th, .staff-table td { padding-inline: 12px; }
   .staff-table th:nth-child(3), .staff-table td:nth-child(3) { display: none; }

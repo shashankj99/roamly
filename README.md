@@ -34,3 +34,5 @@ Run `npm run staff:disable -- staff@example.com` to revoke staff access and inva
 Grant booking confirmation access to designated staff with `npm run staff:booking-access -- staff@example.com grant`. Use `revoke` to remove that permission. Staff can confirm from the full quotation on a pending enquiry after verifying availability.
 
 Active staff can open **Bookings** to search confirmed package bookings and review the original quotation and enquiry activity.
+
+In the staff sidebar, expand **Enquiries** and choose **Create New Enquiry** to log a package request received by phone, email, or WhatsApp. The traveller’s email is required for quote acceptance. The enquiry enters the shared queue as **New enquiry**, with the source and the staff member who logged it recorded in the detail view.

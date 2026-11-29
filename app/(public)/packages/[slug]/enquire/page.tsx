@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { trips } from "@/app/_components/trips";
-import { hasPackageEnquiry } from "@/app/_data/package-enquiries";
+import { hasWebsitePackageEnquiry } from "@/app/_data/package-enquiries";
 import { todayInNepal } from "@/app/_components/travel-dates";
 import { EnquiryForm } from "./enquiry-form";
 
@@ -19,7 +19,7 @@ export function generateStaticParams() {
 async function EnquiryContent({ slug, searchParams }: { slug: string; searchParams: PageProps<"/packages/[slug]/enquire">["searchParams"] }) {
   await connection();
   const { ref } = await searchParams;
-  if (typeof ref === "string" && /^ENQ-[A-F0-9]{16}$/.test(ref) && hasPackageEnquiry(slug, ref)) {
+  if (typeof ref === "string" && /^ENQ-[A-F0-9]{16}$/.test(ref) && hasWebsitePackageEnquiry(slug, ref)) {
     return (
       <section className="enquiry-receipt" aria-labelledby="enquiry-receipt-heading">
         <h2 id="enquiry-receipt-heading" tabIndex={-1}>Enquiry received</h2>
