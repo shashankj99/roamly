@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useState, type ReactNode } from "react";
 import { quoteCurrencies, type QuoteFields, type QuoteFormState } from "@/app/_components/quote-terms";
 import { recordQuoteShared, saveQuote } from "./quote-actions";
+import { confirmBooking } from "./booking-actions";
 
 function Field({ name, label, error, children }: { name: keyof QuoteFields; label: string; error?: string; children: ReactNode }) {
   return (
@@ -80,18 +81,24 @@ export function QuoteForm({ reference, returnSearch, today, revision, initial }:
   );
 }
 
-export function QuoteSharing({ reference, returnSearch, token, canMarkSent }: {
+export function QuoteSharing({ reference, returnSearch, token, canMarkSent, canConfirm }: {
   reference: string;
   returnSearch: string;
   token: string;
   canMarkSent: boolean;
+  canConfirm: boolean;
 }) {
   const [message, setMessage] = useState("");
-  const [error, action, pending] = useActionState(
+  const permalink = `/staff/enquiries/${reference}${returnSearch}`;
+  const [shareError, shareAction, sharing] = useActionState(
     recordQuoteShared.bind(null, reference, returnSearch),
     "",
-    `/staff/enquiries/${reference}${returnSearch}`,
+    permalink,
   );
+  const [bookingError, bookingAction, confirming] = useActionState(confirmBooking.bind(null, reference, returnSearch), "", permalink);
+  const action = canConfirm ? bookingAction : canMarkSent ? shareAction : undefined;
+  const error = canConfirm ? bookingError : shareError;
+  const pending = canConfirm ? confirming : sharing;
   const url = `/quotes/${token}`;
 
   async function copyLink() {
@@ -104,21 +111,34 @@ export function QuoteSharing({ reference, returnSearch, token, canMarkSent }: {
   }
 
   return (
-    <div className="staff-quote-sharing">
-      <div className="staff-quote-actions">
-        <Link className="button button-outline" href={url} target="_blank" rel="noreferrer" prefetch={false}>Open customer quote</Link>
-        <button className="button button-outline" type="button" onClick={copyLink}>Copy quote link</button>
-      </div>
-      <p className="staff-quote-help" role="status">{message}</p>
-      {canMarkSent && (
-        <form action={action} className="staff-contact-form">
-          {error && <p className="enquiry-error" role="alert">{error}</p>}
-          <p className="staff-quote-help">Share the link with the traveller, then record that it was sent.</p>
-          <button type="submit" className="button button-primary" disabled={pending}>
-            {pending ? "Saving…" : "Mark quotation sent"}
-          </button>
-        </form>
+    <form action={action} className="staff-quote-sharing" aria-busy={pending}>
+      {error && <p className="enquiry-error" role="alert">{error}</p>}
+      {canConfirm && (
+        <label className="staff-booking-check">
+          <input type="checkbox" name="availability" value="verified" required />
+          <span>I’ve verified availability for the quoted dates and group size.</span>
+        </label>
       )}
-    </div>
+      {canMarkSent && <p className="staff-quote-help">Share the link with the traveller before marking it sent.</p>}
+      <div className="staff-quote-actions">
+        <Link className="button button-outline" href={url} target="_blank" rel="noreferrer" prefetch={false} aria-label="Open customer quote">
+          <span className="staff-action-full">Open customer quote</span><span className="staff-action-compact">Open quote</span>
+        </Link>
+        <button className="button button-outline" type="button" onClick={copyLink} aria-label="Copy quote link">
+          <span className="staff-action-full">Copy quote link</span><span className="staff-action-compact">Copy link</span>
+        </button>
+        {action && (
+          <button type="submit" className="button button-primary" disabled={pending} aria-label={canConfirm ? "Confirm booking" : "Mark quotation sent"}>
+            {pending ? (canConfirm ? "Confirming…" : "Saving…") : (
+              <>
+                <span className="staff-action-full">{canConfirm ? "Confirm booking" : "Mark quotation sent"}</span>
+                <span className="staff-action-compact">{canConfirm ? "Confirm" : "Mark sent"}</span>
+              </>
+            )}
+          </button>
+        )}
+      </div>
+      <p className="staff-quote-help staff-copy-feedback" role="status">{message}</p>
+    </form>
   );
 }

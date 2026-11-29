@@ -78,7 +78,7 @@ async function EnquiryDetail({ params, searchParams }: Props) {
         <QuotationPanel
           enquiryId={enquiry.id} reference={reference} returnSearch={returnSearch}
           preferredDate={enquiry.preferred_date} travellers={enquiry.traveller_count}
-          status={enquiry.status} inclusions={trip?.inclusions ?? []}
+          status={enquiry.status} inclusions={trip?.inclusions ?? []} canConfirmBookings={staff.canConfirmBookings}
         />
       )}
     </>

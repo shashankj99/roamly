@@ -4,7 +4,7 @@ import { readStaffPackageQuote } from "@/app/_data/package-quotes";
 import { QueueTime } from "../../queue-ui";
 import { QuoteForm, QuoteSharing } from "./quote-form";
 
-export async function QuotationPanel({ enquiryId, reference, returnSearch, preferredDate, travellers, status, inclusions }: {
+export async function QuotationPanel({ enquiryId, reference, returnSearch, preferredDate, travellers, status, inclusions, canConfirmBookings }: {
   enquiryId: number;
   reference: string;
   returnSearch: string;
@@ -12,6 +12,7 @@ export async function QuotationPanel({ enquiryId, reference, returnSearch, prefe
   travellers: number;
   status: string;
   inclusions: string[];
+  canConfirmBookings: boolean;
 }) {
   const quote = await readStaffPackageQuote(enquiryId);
   if (!quote && status !== "contacted") return null;
@@ -34,10 +35,16 @@ export async function QuotationPanel({ enquiryId, reference, returnSearch, prefe
             <div><dt>Valid through</dt><dd>{quoteDate(quote.validUntil)}{quote.validUntil < today ? " (expired)" : ""}</dd></div>
             {quote.sharedAt && <div><dt>Recorded as sent</dt><dd><QueueTime value={quote.sharedAt} /></dd></div>}
             {quote.acceptedAt && <div><dt>Traveller response</dt><dd><QueueTime value={quote.acceptedAt} /></dd></div>}
+            {quote.bookingReference && <div><dt>Booking reference</dt><dd>{quote.bookingReference}</dd></div>}
+            {quote.bookedAt && <div><dt>Booking confirmed</dt><dd><QueueTime value={quote.bookedAt} /></dd></div>}
           </dl>
+          {status === "pending_confirmation" && quote.acceptedAt && canConfirmBookings && quote.departure < today && (
+            <p className="staff-quote-help staff-quote-departure">The quoted departure has passed. Contact the traveller before proceeding.</p>
+          )}
           <QuoteSharing
             reference={reference} returnSearch={returnSearch} token={quote.token}
             canMarkSent={status === "contacted" && !quote.sharedAt && quote.validUntil >= today}
+            canConfirm={status === "pending_confirmation" && Boolean(quote.acceptedAt) && canConfirmBookings && quote.departure >= today}
           />
         </>
       ) : status === "contacted" && (

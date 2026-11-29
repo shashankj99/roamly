@@ -9,12 +9,14 @@ import { getDatabase, writeTransaction } from "./database";
 import { requireStaff } from "./staff-session";
 
 type PublicQuote = QuoteTerms & { reference: string; packageTitle: string; acceptedAt: string | null };
-type PublishedQuote = PublicQuote & { awaitingResponse: number };
+type PublishedQuote = PublicQuote & { awaitingResponse: number; bookingReference: string | null };
 type StaffQuote = PublicQuote & {
   revision: number;
   token: string | null;
   issuedAt: string | null;
   sharedAt: string | null;
+  bookingReference: string | null;
+  bookedAt: string | null;
 };
 
 const quoteColumns = `
@@ -22,6 +24,7 @@ const quoteColumns = `
   valid_until AS validUntil, traveller_count AS travellers, currency,
   total_minor AS totalMinor, inclusions, terms, accepted_at AS acceptedAt
 `;
+const bookingReference = `(SELECT reference FROM package_bookings WHERE enquiry_id = package_quotes.enquiry_id) AS bookingReference`;
 
 function isQuoteToken(token: string) {
   return typeof token === "string" && /^[A-Za-z\d_-]{43}$/.test(token);
@@ -30,7 +33,8 @@ function isQuoteToken(token: string) {
 export async function readStaffPackageQuote(enquiryId: number) {
   await requireStaff();
   const quote = getDatabase().prepare(`
-    SELECT ${quoteColumns}, revision, token, issued_at AS issuedAt, shared_at AS sharedAt
+    SELECT ${quoteColumns}, revision, token, issued_at AS issuedAt, shared_at AS sharedAt, ${bookingReference},
+      (SELECT confirmed_at FROM package_bookings WHERE enquiry_id = package_quotes.enquiry_id) AS bookedAt
     FROM package_quotes WHERE enquiry_id = ?
   `).get(enquiryId) as StaffQuote | undefined;
 
@@ -42,7 +46,7 @@ export async function readPublishedPackageQuote(token: string) {
   await connection();
 
   const quote = getDatabase().prepare(`
-    SELECT ${quoteColumns}, shared_at IS NOT NULL AND EXISTS (
+    SELECT ${quoteColumns}, ${bookingReference}, shared_at IS NOT NULL AND EXISTS (
       SELECT 1 FROM package_enquiries WHERE id = package_quotes.enquiry_id AND status = 'quotation_sent'
     ) AS awaitingResponse
     FROM package_quotes WHERE token = ?

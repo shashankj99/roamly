@@ -6,7 +6,7 @@ Use this specification for the public travel site, customer account, and admin a
 
 The public site should feel like a curated travel guide. Use destination photography, readable headings, and itinerary-led pages. Give each page one dominant action and choose sections that help the traveller make a decision. Use asymmetrical feature layouts where a destination story needs room, and consistent result rows or cards where offers need to be compared. Use real, licensed destination and vehicle imagery. Captions and meaningful alternative text should describe the place or vehicle.
 
-The dashboard should feel like an agency workbench. Use the light green-grey canvas, white working surfaces, and subtle dividers. Give tables room to breathe and use one continuous surface for related work. Reserve strong colour for actions, focus, and status. Omit decorative badges, greeting banners, gradients, and repeated card grids when they add no working information.
+The dashboard should feel like an agency workbench. Use the light green-grey canvas, white working surfaces, and subtle dividers. Give tables room to breathe and use one continuous surface for related work. Reserve strong colour for actions, focus, and status. Use spacing to group facts and actions inside cards. Reserve horizontal dividers for boundaries that need an explicit visual cue, such as adjacent table rows. Omit decorative badges, greeting banners, gradients, and repeated card grids when they add no working information.
 
 ## Foundations
 

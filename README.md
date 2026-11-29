@@ -30,3 +30,5 @@ npm run staff:create -- staff@example.com "Staff Name"
 Save the generated password. The command displays it once. Open [Staff sign-in](http://localhost:3000/staff/sign-in) to review the shared package enquiry queue. For a custom database path, set the same `ROAMLY_DB_PATH` for the command and the application. Staff sessions use HTTPS in production.
 
 Run `npm run staff:disable -- staff@example.com` to revoke staff access and invalidate existing sessions while preserving activity history.
+
+Grant booking confirmation access to designated staff with `npm run staff:booking-access -- staff@example.com grant`. Use `revoke` to remove that permission. Staff can confirm from the full quotation on a pending enquiry after verifying availability.

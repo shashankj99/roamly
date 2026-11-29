@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "eslint",
     "staff:create": "node scripts/staff-account.mjs create",
-    "staff:disable": "node scripts/staff-account.mjs disable"
+    "staff:disable": "node scripts/staff-account.mjs disable",
+    "staff:booking-access": "node scripts/staff-account.mjs booking-access"
   },
   "dependencies": {
     "next": "16.4.6",

@@ -11,8 +11,6 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px 20px;
-  padding: 18px 0;
-  border-block: 1px solid var(--line);
 }
 .quote-facts dt { margin-bottom: 3px; color: var(--muted); font-size: 0.9rem; }
 .quote-facts dd { color: var(--ink); font-weight: 700; }
@@ -20,10 +18,10 @@
 .quote-document h2, .quote-expired h2 { font-size: 1.3rem; }
 .quote-price p { color: var(--brand-active); font-size: clamp(1.5rem, 4vw, 2.25rem); font-weight: 800; margin-top: 5px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .quote-inclusions p, .quote-terms p { margin-top: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.quote-expired { border-top: 1px solid var(--line); padding-top: 18px; }
 .quote-expired p { margin-top: 8px; }
 .quote-response { padding: 16px 19px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .quote-response > p { margin-top: 6px; }
+.quote-booking-reference strong { display: block; color: var(--brand-active); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .quote-response-form { display: grid; gap: 10px; margin-top: 12px; }
 .quote-response-form button:disabled { opacity: 0.65; cursor: wait; }
 

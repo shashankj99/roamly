@@ -15,6 +15,8 @@ type QueueEntry = {
   created_at: string;
 };
 
+type QueueResult = QueueEntry & { booking_reference: string | null };
+
 type Enquiry = QueueEntry & {
   id: number;
   contact_email: string;
@@ -30,18 +32,20 @@ export async function readEnquiryQueue({ query, status, page }: { query: string;
   const database = getDatabase();
   const predicate = `
     WHERE (? IS NULL OR status = ?)
-      AND (? = '' OR instr(lower(contact_name), ?) > 0 OR instr(lower(contact_email), ?) > 0 OR instr(lower(reference), ?) > 0)
+      AND (? = '' OR instr(lower(contact_name), ?) > 0 OR instr(lower(contact_email), ?) > 0 OR instr(lower(reference), ?) > 0
+        OR EXISTS (SELECT 1 FROM package_bookings WHERE enquiry_id = package_enquiries.id AND instr(lower(reference), ?) > 0))
   `;
   const term = query.toLowerCase();
-  const bindings = [status, status, term, term, term, term];
+  const bindings = [status, status, term, term, term, term, term];
   const count = Number(database.prepare(`SELECT count(*) AS count FROM package_enquiries ${predicate}`).get(...bindings)?.count ?? 0);
   const lastPage = Math.max(1, Math.ceil(count / pageSize));
   const currentPage = Math.min(page, lastPage);
   const entries = database.prepare(`
-    SELECT reference, package_slug, contact_name, traveller_count, status, created_at
+    SELECT reference, package_slug, contact_name, traveller_count, status, created_at,
+      (SELECT reference FROM package_bookings WHERE enquiry_id = package_enquiries.id) AS booking_reference
     FROM package_enquiries ${predicate}
     ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?
-  `).all(...bindings, pageSize, (currentPage - 1) * pageSize) as QueueEntry[];
+  `).all(...bindings, pageSize, (currentPage - 1) * pageSize) as QueueResult[];
 
   return { staff, entries, count, currentPage, lastPage };
 }

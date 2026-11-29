@@ -60,7 +60,7 @@ async function EnquiryQueue({ searchParams }: Pick<Props, "searchParams">) {
                   <tr key={entry.reference}>
                     <td>
                       <Link className="staff-record-link" href={`/staff/enquiries/${entry.reference}${returnSearch}`} prefetch={false}>{entry.contact_name}</Link>
-                      <span className="staff-table-secondary">{entry.reference}</span>
+                      <span className="staff-table-secondary">{entry.booking_reference ?? entry.reference}</span>
                       <span className="staff-table-secondary staff-compact-time"><QueueTime value={entry.created_at} /></span>
                     </td>
                     <td>

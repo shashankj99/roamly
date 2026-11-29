@@ -74,6 +74,16 @@ const migrations = [
     ) STRICT;
   `,
   `ALTER TABLE package_quotes ADD COLUMN accepted_at TEXT CHECK (accepted_at IS NULL OR shared_at IS NOT NULL);`,
+  `
+    ALTER TABLE staff_users ADD COLUMN can_confirm_bookings INTEGER NOT NULL DEFAULT 0 CHECK (can_confirm_bookings IN (0, 1));
+
+    CREATE TABLE package_bookings (
+      enquiry_id INTEGER PRIMARY KEY REFERENCES package_quotes (enquiry_id),
+      reference TEXT NOT NULL UNIQUE,
+      confirmed_by INTEGER NOT NULL REFERENCES staff_users (id),
+      confirmed_at TEXT NOT NULL
+    ) STRICT;
+  `,
 ];
 
 let database: DatabaseSync | undefined;

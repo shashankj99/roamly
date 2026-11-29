@@ -13,7 +13,7 @@ This matrix is a design draft. Staff and agent access requires explicit business
 
 ## Staff enquiry queue
 
-Active, named staff accounts can review the shared package enquiry queue and record first contact. The application checks access before reads and updates. The activity record stores who recorded the contact, when, and any internal note. Setup and revocation use the CLI commands in the [project README](../README.md#staff-workspace).
+Active, named staff accounts can review the shared package enquiry queue and record first contact. The application checks access before reads and updates. The activity record stores who recorded the contact, when, and any internal note. Booking confirmation requires a separate permission on an active staff account. Account setup and permission management use the CLI commands in the [project README](../README.md#staff-workspace).
 
 ## Authorization rules to carry into design
 

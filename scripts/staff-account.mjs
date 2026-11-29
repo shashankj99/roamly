@@ -5,11 +5,13 @@ import { deriveStaffPassword } from "../app/_data/staff-password.ts";
 
 const operation = process.argv[2];
 const email = process.argv[3]?.trim().toLowerCase();
-const name = process.argv[4]?.trim();
+const value = process.argv[4]?.trim();
 const validEmail = email && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email);
-const validOperation = operation === "disable" || (operation === "create" && name && name.length <= 120);
+const validOperation = operation === "disable"
+  || (operation === "create" && value && value.length <= 120)
+  || (operation === "booking-access" && (value === "grant" || value === "revoke"));
 if (!validEmail || !validOperation) {
-  console.error('Use npm run staff:create -- staff@example.com "Full Name" or npm run staff:disable -- staff@example.com');
+  console.error('Use staff:create -- email "Full Name", staff:disable -- email, or staff:booking-access -- email grant|revoke.');
   process.exit(1);
 }
 
@@ -28,6 +30,15 @@ if (operation === "disable") {
     process.exit(1);
   }
   console.log(`Staff access disabled for ${email}.`);
+} else if (operation === "booking-access") {
+  const result = database.prepare(`
+    UPDATE staff_users SET can_confirm_bookings = ? WHERE email = ? AND disabled_at IS NULL
+  `).run(value === "grant" ? 1 : 0, email);
+  if (!result.changes) {
+    console.error("No active staff account found for that email.");
+    process.exit(1);
+  }
+  console.log(`Booking confirmation access ${value === "grant" ? "granted" : "revoked"} for ${email}.`);
 } else {
   const password = randomBytes(18).toString("base64url");
   const salt = randomBytes(16).toString("hex");
@@ -36,7 +47,7 @@ if (operation === "disable") {
   const result = database.prepare(`
     INSERT INTO staff_users (email, name, password_salt, password_hash)
     VALUES (?, ?, ?, ?) ON CONFLICT (email) DO NOTHING
-  `).run(email, name, salt, hash);
+  `).run(email, value, salt, hash);
 
   if (!result.changes) {
     console.error("That staff email is already registered.");

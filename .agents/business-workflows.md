@@ -15,6 +15,10 @@ Admin users can enter requests or bookings from phone, email, WhatsApp, or other
 
 Staff prepare one quote per contacted enquiry in the current workflow. They can edit the draft until it is finalized. Finalizing preserves the group price, currency, dates, inclusions, and terms and creates a traveller link. Staff share that link through their chosen channel, then mark the quotation as sent. Roamly records the change in the enquiry history. A traveller can request to proceed from a sent, unexpired quote by entering the email used on the enquiry. Roamly records the response and moves the enquiry to Pending Confirmation for staff review. The traveller can revisit their response receipt after the quotation expires. Unanswered links show an expiry notice after the validity date in Nepal time.
 
+## Package booking confirmation
+
+Staff with booking confirmation access review pending enquiries and verify availability against the accepted quote. Confirmation records one booking reference per enquiry, the confirming staff member, and the confirmation time. The traveller sees the booking reference on their existing quote link. A quote accepted in time can still be confirmed after its validity date, provided the quoted departure has yet to pass.
+
 ## Vehicle rental
 
 1. The customer searches by pickup and return location, date, and time, then opens a provider offer.
