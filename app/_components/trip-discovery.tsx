@@ -30,20 +30,32 @@ export function TripSearch({
   );
 }
 
-export function TripCards({ trips, returnQuery = "" }: { trips: Trip[]; returnQuery?: string }) {
+const catalogueImageSizes = "(max-width: 620px) calc(100vw - 36px), (max-width: 850px) 45vw, 380px";
+const featuredImageSizes = "(max-width: 500px) 100px, (max-width: 850px) 28vw, 176px";
+const leadImageSizes = "(max-width: 850px) calc(100vw - 36px), (max-width: 1248px) 50vw, 584px";
+
+export function TripCards({
+  trips,
+  returnQuery = "",
+  layout = "catalogue",
+}: {
+  trips: Trip[];
+  returnQuery?: string;
+  layout?: "catalogue" | "featured";
+}) {
   return (
-    <ul className="trip-grid">
-      {trips.map((trip) => (
+    <ul className={layout === "featured" ? "trip-grid trip-grid-featured" : "trip-grid"}>
+      {trips.map((trip, index) => (
         <li key={trip.slug}>
           <article className="trip-card">
             <Link href={`/packages/${trip.slug}${returnQuery ? `?${returnQuery}` : ""}`} className="trip-card-link">
               <div className="trip-image">
-                <Image src={trip.image} alt={trip.imageAlt} fill sizes="(max-width: 620px) calc(100vw - 36px), (max-width: 850px) 45vw, 380px" />
-                <span className="trip-style">{trip.style}</span>
+                <Image src={trip.image} alt={trip.imageAlt} fill sizes={layout === "catalogue" ? catalogueImageSizes : index === 0 ? leadImageSizes : featuredImageSizes} />
               </div>
               <div className="trip-content">
                 <p className="trip-meta">{trip.place}<span aria-hidden="true">·</span>{trip.days} days</p>
                 <h3>{trip.title}</h3>
+                <p className="trip-style">{trip.style}</p>
                 <p className="trip-summary">{trip.summary}</p>
                 <p className="trip-card-price">Example price <strong>{tripPrice(trip.price)}</strong><span> / person</span></p>
               </div>
