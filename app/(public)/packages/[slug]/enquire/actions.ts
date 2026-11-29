@@ -2,8 +2,8 @@
 
 import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
-import { trips } from "../../../_components/trips";
-import { savePackageEnquiry } from "../../../_data/package-enquiries";
+import { trips } from "@/app/_components/trips";
+import { savePackageEnquiry } from "@/app/_data/package-enquiries";
 import { enquiryLimits, todayInNepal, type EnquiryFields, type EnquiryState } from "./enquiry-fields";
 
 function readText(formData: FormData, key: string, limit: number) {

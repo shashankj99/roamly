@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { TripCards, TripSearch } from "./_components/trip-discovery";
-import { trips } from "./_components/trips";
+import { TripCards, TripSearch } from "@/app/_components/trip-discovery";
+import { trips } from "@/app/_components/trips";
 
 export default function Home() {
   return (

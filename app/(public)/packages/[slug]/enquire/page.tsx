@@ -5,8 +5,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { trips } from "../../../_components/trips";
-import { hasPackageEnquiry } from "../../../_data/package-enquiries";
+import { trips } from "@/app/_components/trips";
+import { hasPackageEnquiry } from "@/app/_data/package-enquiries";
 import { todayInNepal } from "./enquiry-fields";
 import { EnquiryForm } from "./enquiry-form";
 

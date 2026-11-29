@@ -18,3 +18,15 @@ Open [Roamly in your browser](http://localhost:3000). Use `npm run dev -- --webp
 Package enquiries use the built-in `node:sqlite` driver. The first database access creates and migrates `.data/roamly.sqlite`. The `.data/` directory is ignored by Git.
 
 For deployment, set `ROAMLY_DB_PATH` to an absolute file path on persistent local storage outside the public directory and deployment output. Give the Node process read and write access to the database and its directory.
+
+## Staff workspace
+
+Create a named staff account on the same machine and against the same database the app uses.
+
+```sh
+npm run staff:create -- staff@example.com "Staff Name"
+```
+
+Save the generated password. The command displays it once. Open [Staff sign-in](http://localhost:3000/staff/sign-in) to review the shared package enquiry queue. For a custom database path, set the same `ROAMLY_DB_PATH` for the command and the application. Staff sessions use HTTPS in production.
+
+Run `npm run staff:disable -- staff@example.com` to revoke staff access and invalidate existing sessions while preserving activity history.

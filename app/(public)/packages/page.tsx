@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { TripCards, TripSearch } from "../_components/trip-discovery";
-import { regions, trips } from "../_components/trips";
+import { TripCards, TripSearch } from "@/app/_components/trip-discovery";
+import { regions, trips } from "@/app/_components/trips";
 
 export const metadata: Metadata = { title: "Travel packages" };
 

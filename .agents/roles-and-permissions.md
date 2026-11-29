@@ -11,6 +11,10 @@ This matrix is a design draft. Staff and agent access requires explicit business
 | Agent | Work on records attributed or assigned to the agent as allowed. Scope of client visibility, payment access, and commission access remains open. |
 | Supplier | Future role. Provider records and offers can be managed by the agency for the current release. |
 
+## Staff enquiry queue
+
+Active, named staff accounts can review the shared package enquiry queue and record first contact. The application checks access before reads and updates. The activity record stores who recorded the contact, when, and any internal note. Setup and revocation use the CLI commands in the [project README](../README.md#staff-workspace).
+
 ## Authorization rules to carry into design
 
 - Enforce access to records and actions on the server. Apply the same access rules in lists, dashboard counts, detail pages, exports, uploads, and downloads.

@@ -2,11 +2,14 @@
   "name": "roamly",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "staff:create": "node scripts/staff-account.mjs create",
+    "staff:disable": "node scripts/staff-account.mjs disable"
   },
   "dependencies": {
     "next": "16.4.6",
