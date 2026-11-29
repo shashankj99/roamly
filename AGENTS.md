@@ -7,3 +7,15 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Roamly project context
+
+Roamly is a travel agency portal with a public travel site, customer accounts, admin and agent/staff workspaces, and vehicle rental offers from multiple providers. A supplier portal is optional for a later phase. The project is in planning. Keep changes to documentation unless implementation is requested.
+
+| Context | When to read it |
+| --- | --- |
+| [Design system](.agents/design-system.md) | Before designing or changing the public site, customer account, dashboard, shared components, or UI interactions. |
+| [Design research](.agents/design-research.md) | When revisiting a design pattern, comparing alternatives, or tracing a design decision to Lekha or a travel reference. |
+| [System architecture](.agents/system-architecture.md) | Before making data model, persistence, deployment, authorization, or integration decisions. SQLite is the database for this release. |
+
+Open the context files relevant to the task. Treat open business and architecture decisions as proposals until confirmed.
