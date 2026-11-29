@@ -6,7 +6,7 @@ Use this log to keep confirmed requirements distinct from planning proposals. Up
 
 | Topic | Decision |
 | --- | --- |
-| Release database | Use SQLite. See [system architecture](system-architecture.md). |
+| Release database | Use SQLite. The package enquiry flow uses `node:sqlite` on Node.js 24 or later. See [system architecture](system-architecture.md). |
 | Vehicle rentals | Include offers from multiple providers on the same website. |
 | Supplier portal | Optional future phase. |
 | UI reference | Use Lekha's colour combination and input and button styling as the design starting point. See [design system](design-system.md). |
@@ -15,7 +15,7 @@ Use this log to keep confirmed requirements distinct from planning proposals. Up
 
 - The agency manages provider listings and verifies the availability and price of a rental request before confirmation.
 - The operations dashboard prioritizes activities requiring follow-up alongside reporting totals.
-- Production starts with one application deployment owning the SQLite file on durable local storage. Hosting and tooling remain open.
+- Production starts with one application deployment owning the SQLite file on durable local storage. Hosting remains open.
 
 ## Open questions
 
@@ -27,4 +27,4 @@ Use this log to keep confirmed requirements distinct from planning proposals. Up
 | Staff and agent authority | Who sees assigned or agency-wide records, and who can issue quotes, confirm bookings, view sensitive documents, or manage payments? |
 | Commissions and reporting | What triggers a commission, how is it calculated and settled, and how does cancellation affect it? Define revenue date, outstanding balance, reporting currency, and agent performance measures. |
 | Documents and communications | When are passenger or rental documents collected, how long are they retained, and which events trigger confirmation or updates over email or WhatsApp? |
-| Infrastructure | Select a host with persistent SQLite storage, a driver and migration tool, authentication, private document storage, and backup and restore targets. |
+| Infrastructure | Select a host with persistent SQLite storage, authentication, private document storage, and backup and restore targets. |

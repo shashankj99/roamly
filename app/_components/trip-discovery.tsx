@@ -50,7 +50,12 @@ export function TripCards({
           <article className="trip-card">
             <Link href={`/packages/${trip.slug}${returnQuery ? `?${returnQuery}` : ""}`} className="trip-card-link">
               <div className="trip-image">
-                <Image src={trip.image} alt={trip.imageAlt} fill sizes={layout === "catalogue" ? catalogueImageSizes : index === 0 ? leadImageSizes : featuredImageSizes} />
+                <Image
+                  src={trip.image}
+                  alt={trip.imageAlt}
+                  loading={index === 0 ? "eager" : "lazy"}
+                  sizes={layout === "catalogue" ? catalogueImageSizes : index === 0 ? leadImageSizes : featuredImageSizes}
+                />
               </div>
               <div className="trip-content">
                 <p className="trip-meta">{trip.place}<span aria-hidden="true">·</span>{trip.days} days</p>

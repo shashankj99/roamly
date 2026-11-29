@@ -1,3 +1,8 @@
+import type { StaticImageData } from "next/image";
+import baliPhoto from "@/public/travel/bali.webp";
+import khumbuPhoto from "@/public/travel/khumbu.webp";
+import pokharaPhoto from "@/public/travel/pokhara.webp";
+
 export const regions = [
   { value: "nepal", label: "Nepal" },
   { value: "international", label: "International" },
@@ -13,7 +18,7 @@ export type Trip = {
   style: string;
   days: number;
   price: number;
-  image: string;
+  image: StaticImageData;
   imageAlt: string;
   summary: string;
   itinerary: { days: string; title: string; description: string }[];
@@ -31,7 +36,7 @@ export const trips: Trip[] = [
     style: "Trekking",
     days: 14,
     price: 1490,
-    image: "/travel/khumbu.webp",
+    image: khumbuPhoto,
     imageAlt: "Ama Dablam and neighbouring Himalayan peaks above a lake in the Khumbu",
     summary: "Follow the Dudh Koshi into the high Himalayas, with time to acclimatize in Sherpa villages before the walk to Everest Base Camp.",
     itinerary: [
@@ -52,7 +57,7 @@ export const trips: Trip[] = [
     style: "Short break",
     days: 4,
     price: 290,
-    image: "/travel/pokhara.webp",
+    image: pokharaPhoto,
     imageAlt: "Brightly painted wooden boats along the shore of Phewa Lake",
     summary: "Spend a few unhurried days around Phewa Lake, with a hilltop sunrise and time to explore the lakeside neighbourhood on foot.",
     itinerary: [
@@ -72,7 +77,7 @@ export const trips: Trip[] = [
     style: "Culture",
     days: 7,
     price: 790,
-    image: "/travel/bali.webp",
+    image: baliPhoto,
     imageAlt: "Green Tegallalang rice terraces bordered by palms in Bali",
     summary: "Explore Bali from the rice terraces around Ubud to its coastal temples, with a few free afternoons to set your own pace.",
     itinerary: [

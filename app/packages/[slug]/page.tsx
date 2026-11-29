@@ -25,13 +25,23 @@ async function CatalogueLink({ searchParams }: Pick<PageProps<"/packages/[slug]"
   return <Link href={search.size ? `/packages?${search}` : "/packages"}>Travel packages</Link>;
 }
 
-export default async function TripPage({ params, searchParams }: PageProps<"/packages/[slug]">) {
+export default function TripPage(props: PageProps<"/packages/[slug]">) {
+  return (
+    <main id="main-content" className="shell content-page trip-detail">
+      <Suspense fallback={<p role="status">Loading trip details…</p>}>
+        <TripDetail {...props} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function TripDetail({ params, searchParams }: PageProps<"/packages/[slug]">) {
   const { slug } = await params;
   const trip = trips.find((item) => item.slug === slug);
   if (!trip) notFound();
 
   return (
-    <main id="main-content" className="shell content-page trip-detail">
+    <>
       <nav aria-label="Breadcrumb" className="breadcrumb">
         <Suspense fallback={<Link href="/packages">Travel packages</Link>}>
           <CatalogueLink searchParams={searchParams} />
@@ -44,7 +54,7 @@ export default async function TripPage({ params, searchParams }: PageProps<"/pac
         <p>{trip.summary}</p>
       </div>
       <div className="detail-image">
-        <Image src={trip.image} alt={trip.imageAlt} fill preload sizes="(max-width: 600px) calc(100vw - 36px), 1160px" />
+        <Image src={trip.image} alt={trip.imageAlt} loading="eager" sizes="(max-width: 600px) calc(100vw - 36px), 1160px" />
       </div>
       <div className="detail-grid">
         <aside className="trip-facts" aria-labelledby="facts-heading">
@@ -55,7 +65,10 @@ export default async function TripPage({ params, searchParams }: PageProps<"/pac
             <div><dt>Departures</dt><dd>Dates to be confirmed</dd></div>
           </dl>
           <p>Sample itinerary and pricing for the catalogue preview.</p>
-          <a className="button button-outline" href="#itinerary">View itinerary</a>
+          <div className="trip-facts-actions">
+            <Link className="button button-primary" href={`/packages/${trip.slug}/enquire`}>Enquire about this trip</Link>
+            <a className="text-link" href="#itinerary">View itinerary</a>
+          </div>
         </aside>
         <div className="detail-copy">
           <section id="itinerary">
@@ -77,6 +90,6 @@ export default async function TripPage({ params, searchParams }: PageProps<"/pac
           </div>
         </div>
       </div>
-    </main>
+    </>
   );
 }
