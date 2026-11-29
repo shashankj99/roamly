@@ -73,6 +73,7 @@ const migrations = [
         OR (token IS NOT NULL AND issued_at IS NOT NULL))
     ) STRICT;
   `,
+  `ALTER TABLE package_quotes ADD COLUMN accepted_at TEXT CHECK (accepted_at IS NULL OR shared_at IS NOT NULL);`,
 ];
 
 let database: DatabaseSync | undefined;
@@ -96,6 +97,19 @@ export function getDatabase() {
     return connection;
   } catch (error) {
     connection.close();
+    throw error;
+  }
+}
+
+export function writeTransaction<T>(work: (connection: DatabaseSync) => T): T {
+  const connection = getDatabase();
+  connection.exec("BEGIN IMMEDIATE");
+  try {
+    const result = work(connection);
+    connection.exec("COMMIT");
+    return result;
+  } catch (error) {
+    if (connection.isTransaction) connection.exec("ROLLBACK");
     throw error;
   }
 }

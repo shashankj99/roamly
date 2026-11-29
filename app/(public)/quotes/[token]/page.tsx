@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { quoteAmount, quoteDate } from "@/app/_components/quote-terms";
 import { todayInNepal } from "@/app/_components/travel-dates";
 import { readPublishedPackageQuote } from "@/app/_data/package-quotes";
+import { QuoteResponseForm } from "./response-form";
 import "./quote.css";
 
 export const metadata: Metadata = {
@@ -37,32 +38,53 @@ async function PublishedQuote({ params }: Pick<Props, "params">) {
         <p className="trip-meta">Trip quotation <span aria-hidden="true">·</span> {quote.reference}</p>
         <h1>{quote.packageTitle}</h1>
       </header>
-      {expired ? (
+      {expired && !quote.acceptedAt ? (
         <section className="quote-expired" aria-labelledby="expired-title">
           <h2 id="expired-title">This quote has expired</h2>
           <p>It was valid through {quoteDate(quote.validUntil)}. Contact the travel team for current pricing and availability.</p>
         </section>
       ) : (
         <div className="quote-document">
-          <dl className="quote-facts">
-            <div><dt>Departure</dt><dd>{quoteDate(quote.departure)}</dd></div>
-            <div><dt>Return</dt><dd>{quoteDate(quote.returnDate)}</dd></div>
-            <div><dt>Travellers</dt><dd>{quote.travellers}</dd></div>
-            <div><dt>Quote valid through</dt><dd>{quoteDate(quote.validUntil)}</dd></div>
-          </dl>
-          <section className="quote-price" aria-labelledby="quote-price-heading">
-            <h2 id="quote-price-heading">Total for the group</h2>
-            <p>{quoteAmount(quote.totalMinor, quote.currency)}</p>
-            <small>Reply to the travel team to discuss this quote or proceed with your trip.</small>
-          </section>
-          <section className="quote-inclusions" aria-labelledby="quote-inclusions-heading">
-            <h2 id="quote-inclusions-heading">What’s included</h2>
-            <p>{quote.inclusions}</p>
-          </section>
-          <section className="quote-terms" aria-labelledby="quote-terms-heading">
-            <h2 id="quote-terms-heading">Quote terms and exclusions</h2>
-            <p>{quote.terms}</p>
-          </section>
+          <div className="quote-details">
+            <dl className="quote-facts">
+              <div><dt>Departure</dt><dd>{quoteDate(quote.departure)}</dd></div>
+              <div><dt>Return</dt><dd>{quoteDate(quote.returnDate)}</dd></div>
+              <div><dt>Travellers</dt><dd>{quote.travellers}</dd></div>
+              <div><dt>Quote valid through</dt><dd>{quoteDate(quote.validUntil)}</dd></div>
+            </dl>
+            <section className="quote-inclusions" aria-labelledby="quote-inclusions-heading">
+              <h2 id="quote-inclusions-heading">What’s included</h2>
+              <p>{quote.inclusions}</p>
+            </section>
+            <section className="quote-terms" aria-labelledby="quote-terms-heading">
+              <h2 id="quote-terms-heading">Quote terms and exclusions</h2>
+              <p>{quote.terms}</p>
+            </section>
+          </div>
+          <div className="quote-sidebar">
+            <section className="quote-price" aria-labelledby="quote-price-heading">
+              <h2 id="quote-price-heading">Total for the group</h2>
+              <p>{quoteAmount(quote.totalMinor, quote.currency)}</p>
+            </section>
+            <section className="quote-response" aria-labelledby="quote-response">
+              {quote.acceptedAt ? (
+                <>
+                  <h2 id="quote-response" tabIndex={-1}>Response received</h2>
+                  <p>The travel team will review your request and follow up about confirmation.</p>
+                </>
+              ) : (
+                <>
+                  <h2 id="quote-response">Next step</h2>
+                  {quote.awaitingResponse ? (
+                    <>
+                      <p>Ask the travel team to proceed. They’ll review your request before confirming the booking.</p>
+                      <QuoteResponseForm token={token} />
+                    </>
+                  ) : <p>Contact the travel team to discuss this quote.</p>}
+                </>
+              )}
+            </section>
+          </div>
         </div>
       )}
     </>

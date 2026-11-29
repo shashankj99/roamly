@@ -5,10 +5,11 @@ import { connection } from "next/server";
 import { todayInNepal } from "@/app/_components/travel-dates";
 import type { QuoteTerms } from "@/app/_components/quote-terms";
 import { trips } from "@/app/_components/trips";
-import { getDatabase } from "./database";
+import { getDatabase, writeTransaction } from "./database";
 import { requireStaff } from "./staff-session";
 
-type PublicQuote = QuoteTerms & { reference: string; packageTitle: string };
+type PublicQuote = QuoteTerms & { reference: string; packageTitle: string; acceptedAt: string | null };
+type PublishedQuote = PublicQuote & { awaitingResponse: number };
 type StaffQuote = PublicQuote & {
   revision: number;
   token: string | null;
@@ -19,8 +20,12 @@ type StaffQuote = PublicQuote & {
 const quoteColumns = `
   reference, package_title AS packageTitle, departure, return_date AS returnDate,
   valid_until AS validUntil, traveller_count AS travellers, currency,
-  total_minor AS totalMinor, inclusions, terms
+  total_minor AS totalMinor, inclusions, terms, accepted_at AS acceptedAt
 `;
+
+function isQuoteToken(token: string) {
+  return typeof token === "string" && /^[A-Za-z\d_-]{43}$/.test(token);
+}
 
 export async function readStaffPackageQuote(enquiryId: number) {
   await requireStaff();
@@ -33,12 +38,15 @@ export async function readStaffPackageQuote(enquiryId: number) {
 }
 
 export async function readPublishedPackageQuote(token: string) {
-  if (!/^[A-Za-z\d_-]{43}$/.test(token)) return null;
+  if (!isQuoteToken(token)) return null;
   await connection();
 
   const quote = getDatabase().prepare(`
-    SELECT ${quoteColumns} FROM package_quotes WHERE token = ?
-  `).get(token) as PublicQuote | undefined;
+    SELECT ${quoteColumns}, shared_at IS NOT NULL AND EXISTS (
+      SELECT 1 FROM package_enquiries WHERE id = package_quotes.enquiry_id AND status = 'quotation_sent'
+    ) AS awaitingResponse
+    FROM package_quotes WHERE token = ?
+  `).get(token) as PublishedQuote | undefined;
 
   return quote ?? null;
 }
@@ -90,10 +98,8 @@ export async function saveStaffPackageQuote({
 
 export async function markPackageQuoteShared(enquiryReference: string) {
   const staff = await requireStaff();
-  const database = getDatabase();
 
-  database.exec("BEGIN IMMEDIATE");
-  try {
+  return writeTransaction((database) => {
     const quote = database.prepare(`
       UPDATE package_quotes SET shared_at = ?
       WHERE token IS NOT NULL AND shared_at IS NULL AND valid_until >= ?
@@ -109,10 +115,27 @@ export async function markPackageQuoteShared(enquiryReference: string) {
       `).run(quote.enquiry_id, staff.id, `Quote ${quote.reference} shared with the traveller.`);
     }
 
-    database.exec("COMMIT");
     return Boolean(quote);
-  } catch (error) {
-    if (database.isTransaction) database.exec("ROLLBACK");
-    throw error;
-  }
+  });
+}
+
+export function recordTravellerQuoteResponse(token: string, email: string) {
+  if (!isQuoteToken(token)) return false;
+
+  return writeTransaction((database) => {
+    const quote = database.prepare(`
+      SELECT q.enquiry_id, q.accepted_at, e.contact_email
+      FROM package_quotes AS q JOIN package_enquiries AS e ON e.id = q.enquiry_id
+      WHERE q.token = ? AND q.shared_at IS NOT NULL
+        AND (q.accepted_at IS NOT NULL OR (q.valid_until >= ? AND e.status = 'quotation_sent'))
+    `).get(token, todayInNepal());
+    if (!quote || String(quote.contact_email).trim().toLowerCase() !== email) return false;
+    if (quote.accepted_at !== null) return true;
+
+    database.prepare("UPDATE package_quotes SET accepted_at = ? WHERE enquiry_id = ?")
+      .run(new Date().toISOString(), quote.enquiry_id);
+    database.prepare("UPDATE package_enquiries SET status = 'pending_confirmation' WHERE id = ?")
+      .run(quote.enquiry_id);
+    return true;
+  });
 }

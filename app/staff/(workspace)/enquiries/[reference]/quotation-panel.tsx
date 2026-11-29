@@ -17,11 +17,12 @@ export async function QuotationPanel({ enquiryId, reference, returnSearch, prefe
   if (!quote && status !== "contacted") return null;
 
   const today = todayInNepal();
+  const stage = quote?.acceptedAt ? "Response received" : quote?.sharedAt ? "Sent" : quote?.issuedAt ? "Finalized" : "Draft";
   return (
     <section className="staff-panel staff-detail-panel staff-quotation" aria-labelledby="quotation">
       <header className="staff-quote-heading">
         <h2 id="quotation" tabIndex={-1}>Quotation</h2>
-        {quote && <p>{quote.reference} · {quote.sharedAt ? "Sent" : quote.issuedAt ? "Finalized" : "Draft"}</p>}
+        {quote && <p>{quote.reference} · {stage}</p>}
       </header>
 
       {quote?.token ? (
@@ -32,6 +33,7 @@ export async function QuotationPanel({ enquiryId, reference, returnSearch, prefe
             <div><dt>Total for the group</dt><dd>{quoteAmount(quote.totalMinor, quote.currency)}</dd></div>
             <div><dt>Valid through</dt><dd>{quoteDate(quote.validUntil)}{quote.validUntil < today ? " (expired)" : ""}</dd></div>
             {quote.sharedAt && <div><dt>Recorded as sent</dt><dd><QueueTime value={quote.sharedAt} /></dd></div>}
+            {quote.acceptedAt && <div><dt>Traveller response</dt><dd><QueueTime value={quote.acceptedAt} /></dd></div>}
           </dl>
           <QuoteSharing
             reference={reference} returnSearch={returnSearch} token={quote.token}

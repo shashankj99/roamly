@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getDatabase } from "./database";
+import { getDatabase, writeTransaction } from "./database";
 import { requireStaff } from "./staff-session";
 import type { EnquiryStatus } from "@/app/staff/enquiry-status";
 
@@ -23,7 +23,7 @@ type Enquiry = QueueEntry & {
   source: string;
 };
 
-type Event = { id: number; name: string; status: string; note: string | null; created_at: string };
+type Event = { id: string; name: string; status: string; note: string | null; created_at: string };
 
 export async function readEnquiryQueue({ query, status, page }: { query: string; status: EnquiryStatus | null; page: number }) {
   const staff = await requireStaff();
@@ -59,20 +59,21 @@ export async function readStaffEnquiry(reference: string) {
   if (!enquiry) return null;
 
   const events = database.prepare(`
-    SELECT events.id, users.name, events.status, events.note, events.created_at
+    SELECT 'staff-' || events.id AS id, users.name, events.status, events.note, events.created_at, events.id AS sort_id
     FROM package_enquiry_events AS events JOIN staff_users AS users ON users.id = events.staff_id
-    WHERE events.enquiry_id = ? ORDER BY events.created_at DESC, events.id DESC
-  `).all(enquiry.id) as Event[];
+    WHERE events.enquiry_id = ?
+    UNION ALL
+    SELECT 'quote-response', 'Traveller', 'pending_confirmation', 'Asked to proceed with the quotation.', accepted_at, NULL
+    FROM package_quotes WHERE enquiry_id = ? AND accepted_at IS NOT NULL
+    ORDER BY created_at DESC, sort_id DESC
+  `).all(enquiry.id, enquiry.id) as Event[];
 
   return { staff, enquiry, events };
 }
 
 export async function markStaffEnquiryContacted(reference: string, note: string | null) {
   const staff = await requireStaff();
-  const database = getDatabase();
-
-  database.exec("BEGIN IMMEDIATE");
-  try {
+  return writeTransaction((database) => {
     const enquiry = database.prepare(`
       UPDATE package_enquiries SET status = 'contacted'
       WHERE reference = ? AND status = 'new_enquiry' RETURNING id
@@ -85,10 +86,6 @@ export async function markStaffEnquiryContacted(reference: string, note: string 
       `).run(enquiry.id, staff.id, note);
     }
 
-    database.exec("COMMIT");
     return Boolean(enquiry);
-  } catch (error) {
-    if (database.isTransaction) database.exec("ROLLBACK");
-    throw error;
-  }
+  });
 }
