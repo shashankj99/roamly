@@ -1,9 +1,47 @@
 import "server-only";
 
 import { randomBytes } from "node:crypto";
+import type { QuoteTerms } from "@/app/_components/quote-terms";
 import { todayInNepal } from "@/app/_components/travel-dates";
-import { writeTransaction } from "./database";
+import { getDatabase, writeTransaction } from "./database";
 import { requireStaff } from "./staff-session";
+
+type BookingListEntry = Pick<QuoteTerms, "departure" | "travellers" | "currency" | "totalMinor"> & {
+  reference: string;
+  enquiryReference: string;
+  contactName: string;
+  packageTitle: string;
+  confirmedAt: string;
+};
+
+const pageSize = 25;
+
+export async function readStaffPackageBookings({ query, page }: { query: string; page: number }) {
+  const staff = await requireStaff();
+  const database = getDatabase();
+  const matchingBookings = `
+    FROM package_bookings AS b
+    JOIN package_quotes AS q ON q.enquiry_id = b.enquiry_id
+    JOIN package_enquiries AS e ON e.id = b.enquiry_id
+    WHERE e.status = 'confirmed' AND (
+      $term = '' OR instr(lower(b.reference), $term) > 0 OR instr(lower(e.contact_name), $term) > 0
+      OR instr(lower(e.contact_email), $term) > 0 OR instr(lower(q.package_title), $term) > 0
+    )
+  `;
+  const filters = { $term: query.toLowerCase() };
+  const count = Number(database.prepare(`SELECT count(*) AS count ${matchingBookings}`).get(filters)?.count ?? 0);
+  const lastPage = Math.max(1, Math.ceil(count / pageSize));
+  const currentPage = Math.min(page, lastPage);
+  const entries = database.prepare(`
+    SELECT b.reference, e.reference AS enquiryReference, e.contact_name AS contactName,
+      q.package_title AS packageTitle, q.departure, q.traveller_count AS travellers,
+      q.currency, q.total_minor AS totalMinor, b.confirmed_at AS confirmedAt
+    ${matchingBookings}
+    ORDER BY b.confirmed_at DESC, b.enquiry_id DESC LIMIT ? OFFSET ?
+  `).all(filters, pageSize, (currentPage - 1) * pageSize) as BookingListEntry[];
+
+  return { staff, entries, count, currentPage, lastPage };
+}
 
 export async function confirmPackageBooking(enquiryReference: string) {
   const staff = await requireStaff();

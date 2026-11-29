@@ -32,3 +32,5 @@ Save the generated password. The command displays it once. Open [Staff sign-in](
 Run `npm run staff:disable -- staff@example.com` to revoke staff access and invalidate existing sessions while preserving activity history.
 
 Grant booking confirmation access to designated staff with `npm run staff:booking-access -- staff@example.com grant`. Use `revoke` to remove that permission. Staff can confirm from the full quotation on a pending enquiry after verifying availability.
+
+Active staff can open **Bookings** to search confirmed package bookings and review the original quotation and enquiry activity.

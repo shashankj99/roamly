@@ -30,6 +30,7 @@ export async function confirmBooking(
   const path = `/staff/enquiries/${reference}`;
   revalidatePath(path);
   revalidatePath("/staff/enquiries");
+  revalidatePath("/staff/bookings");
   revalidatePath("/quotes/[token]", "page");
   redirect(`${path}${normalizeQueueSearch(returnSearch)}#quotation`);
 }
