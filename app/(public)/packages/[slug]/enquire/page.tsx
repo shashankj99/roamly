@@ -7,7 +7,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { trips } from "@/app/_components/trips";
 import { hasPackageEnquiry } from "@/app/_data/package-enquiries";
-import { todayInNepal } from "./enquiry-fields";
+import { todayInNepal } from "@/app/_components/travel-dates";
 import { EnquiryForm } from "./enquiry-form";
 
 export const metadata: Metadata = { title: "Package enquiry" };

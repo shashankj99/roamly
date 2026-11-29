@@ -156,3 +156,22 @@
   .staff-table th, .staff-table td { padding-inline: 7px; font-size: 0.875rem; }
   .staff-table-secondary, .staff-status { font-size: 0.8rem; }
 }
+
+.staff-quotation { margin-top: 18px; max-width: 890px; }
+.staff-quote-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 5px 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.staff-quote-heading p, .staff-quote-help { color: var(--muted); font-size: 0.875rem; }
+.staff-quote-form, .staff-quote-sharing { display: grid; gap: 14px; margin-top: 16px; }
+.staff-quote-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; }
+.staff-quote-form textarea { min-height: 88px; padding: 9px 12px; border: 1px solid #82958a; border-radius: var(--radius); color: var(--ink); font: 500 1rem var(--font-body); resize: vertical; }
+.staff-quote-form [aria-invalid="true"] { border-color: #c8372c; }
+.staff-quote-form button:disabled { opacity: 0.65; cursor: wait; }
+.staff-quote-sharing .staff-contact-form { margin-top: 0; padding-bottom: 0; border-bottom: 0; }
+.staff-quote-sharing > p:empty { display: none; }
+.staff-quote-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+@media (max-width: 730px) {
+  .staff-quote-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 440px) {
+  .staff-quote-fields { grid-template-columns: minmax(0, 1fr); }
+}

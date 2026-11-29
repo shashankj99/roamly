@@ -25,3 +25,8 @@ export function queueSearch({ query, status, page }: ReturnType<typeof readQueue
   if (page > 1) params.set("page", String(page));
   return params.size ? `?${params}` : "";
 }
+
+export function normalizeQueueSearch(value: unknown) {
+  const params = new URLSearchParams(typeof value === "string" ? value.slice(0, 1250) : "");
+  return queueSearch(readQueueFilters({ q: params.get("q"), status: params.get("status"), page: params.get("page") }));
+}

@@ -1,0 +1,30 @@
+.public-quote { max-width: 1000px; }
+.quote-masthead h1 { margin-top: 10px; }
+.quote-document {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  align-items: start;
+  gap: 22px 28px;
+}
+.quote-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+  padding: 18px 0;
+  border-block: 1px solid var(--line);
+}
+.quote-facts dt { margin-bottom: 3px; color: var(--muted); font-size: 0.9rem; }
+.quote-facts dd { color: var(--ink); font-weight: 700; }
+.quote-price { grid-column: 2; grid-row: 1 / span 3; padding: 20px; border-radius: var(--radius); background: var(--brand-tint); }
+.quote-price h2, .quote-document section:not(.quote-price) h2, .quote-expired h2 { font-size: 1.3rem; }
+.quote-price p { color: var(--brand-active); font-size: clamp(1.5rem, 4vw, 2.25rem); font-weight: 800; margin-block: 5px 9px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.quote-price small { color: var(--body); font-size: 0.9rem; }
+.quote-inclusions, .quote-terms { grid-column: 1; }
+.quote-inclusions p, .quote-terms p { margin-top: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.quote-expired { border-top: 1px solid var(--line); padding-top: 18px; }
+.quote-expired p { margin-top: 8px; }
+
+@media (max-width: 700px) {
+  .quote-document { grid-template-columns: minmax(0, 1fr); }
+  .quote-price { grid-column: 1; grid-row: auto; }
+}

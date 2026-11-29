@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { markStaffEnquiryContacted } from "@/app/_data/staff-enquiries";
 import { clearStaffSession, requireStaff } from "@/app/_data/staff-session";
-import { queueSearch, readQueueFilters } from "@/app/staff/enquiry-status";
+import { normalizeQueueSearch } from "@/app/staff/enquiry-status";
 
 export async function signOutStaff() {
   await clearStaffSession();
@@ -29,7 +29,5 @@ export async function contactEnquiry(reference: string, returnSearch: string, _p
   revalidatePath("/staff/enquiries");
   revalidatePath(path);
   if (!changed) return "The status has already changed. Refresh for the latest activity.";
-  const params = new URLSearchParams(typeof returnSearch === "string" ? returnSearch.slice(0, 1250) : "");
-  const filters = readQueueFilters({ q: params.get("q"), status: params.get("status"), page: params.get("page") });
-  redirect(`${path}${queueSearch(filters)}#activity`);
+  redirect(`${path}${normalizeQueueSearch(returnSearch)}#activity`);
 }

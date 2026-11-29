@@ -20,7 +20,3 @@ export type EnquiryState = {
   errors?: Partial<Record<keyof EnquiryFields, string>>;
   message?: string;
 };
-
-export function todayInNepal() {
-  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kathmandu" }).format(new Date());
-}

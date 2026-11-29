@@ -11,6 +11,10 @@ These flows are the planning baseline. The [decision log](decisions-and-open-que
 
 Admin users can enter requests or bookings from phone, email, WhatsApp, or other offline channels. These records join the same queues and histories as website-originated records.
 
+## Package quotations
+
+Staff prepare one quote per contacted enquiry in the current workflow. They can edit the draft until it is finalized. Finalizing preserves the group price, currency, dates, inclusions, and terms and creates a traveller link. Staff share that link through their chosen channel, then mark the quotation as sent. Roamly records the change in the enquiry history. The link shows an expiry notice after the quote’s validity date in Nepal time.
+
 ## Vehicle rental
 
 1. The customer searches by pickup and return location, date, and time, then opens a provider offer.

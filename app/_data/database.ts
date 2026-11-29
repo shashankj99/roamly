@@ -50,6 +50,29 @@ const migrations = [
     CREATE INDEX package_enquiry_events_enquiry_idx ON package_enquiry_events (enquiry_id);
     CREATE INDEX package_enquiries_queue_idx ON package_enquiries (created_at DESC, id DESC);
   `,
+  `
+    CREATE TABLE package_quotes (
+      enquiry_id INTEGER PRIMARY KEY REFERENCES package_enquiries (id),
+      reference TEXT NOT NULL UNIQUE,
+      package_title TEXT NOT NULL,
+      departure TEXT NOT NULL,
+      return_date TEXT NOT NULL CHECK (return_date >= departure),
+      valid_until TEXT NOT NULL CHECK (valid_until <= departure),
+      traveller_count INTEGER NOT NULL CHECK (traveller_count BETWEEN 1 AND 99),
+      currency TEXT NOT NULL CHECK (currency IN ('USD', 'NPR')),
+      total_minor INTEGER NOT NULL CHECK (total_minor BETWEEN 1 AND 99999999999),
+      inclusions TEXT NOT NULL,
+      terms TEXT NOT NULL,
+      revision INTEGER NOT NULL DEFAULT 1,
+      token TEXT UNIQUE,
+      issued_at TEXT,
+      shared_at TEXT,
+      updated_by INTEGER NOT NULL REFERENCES staff_users (id),
+      updated_at TEXT NOT NULL,
+      CHECK ((token IS NULL AND issued_at IS NULL AND shared_at IS NULL)
+        OR (token IS NOT NULL AND issued_at IS NOT NULL))
+    ) STRICT;
+  `,
 ];
 
 let database: DatabaseSync | undefined;

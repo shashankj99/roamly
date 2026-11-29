@@ -7,6 +7,7 @@ import { readStaffEnquiry } from "@/app/_data/staff-enquiries";
 import { queueSearch, readQueueFilters } from "@/app/staff/enquiry-status";
 import { PreferredDate, QueueTime, StaffAccount, StatusLabel } from "../../queue-ui";
 import { ContactForm } from "./contact-form";
+import { QuotationPanel } from "./quotation-panel";
 
 type Props = PageProps<"/staff/enquiries/[reference]">;
 export const metadata: Metadata = { title: "Enquiry details" };
@@ -73,6 +74,13 @@ async function EnquiryDetail({ params, searchParams }: Props) {
           </ol>
         </section>
       </div>
+      {enquiry.status !== "new_enquiry" && (
+        <QuotationPanel
+          enquiryId={enquiry.id} reference={reference} returnSearch={returnSearch}
+          preferredDate={enquiry.preferred_date} travellers={enquiry.traveller_count}
+          status={enquiry.status} inclusions={trip?.inclusions ?? []}
+        />
+      )}
     </>
   );
 }
