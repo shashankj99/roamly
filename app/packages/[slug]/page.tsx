@@ -1,0 +1,82 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { regions, tripPrice, trips } from "../../_components/trips";
+
+export async function generateMetadata({ params }: PageProps<"/packages/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const trip = trips.find((item) => item.slug === slug);
+  return trip ? { title: trip.title, description: trip.summary } : {};
+}
+
+export function generateStaticParams() {
+  return trips.map(({ slug }) => ({ slug }));
+}
+
+async function CatalogueLink({ searchParams }: Pick<PageProps<"/packages/[slug]">, "searchParams">) {
+  const filters = await searchParams;
+  const search = new URLSearchParams();
+  if (typeof filters.q === "string" && filters.q.trim()) search.set("q", filters.q.trim().slice(0, 100));
+  const region = regions.find((item) => item.value === filters.region);
+  if (region) search.set("region", region.value);
+
+  return <Link href={search.size ? `/packages?${search}` : "/packages"}>Travel packages</Link>;
+}
+
+export default async function TripPage({ params, searchParams }: PageProps<"/packages/[slug]">) {
+  const { slug } = await params;
+  const trip = trips.find((item) => item.slug === slug);
+  if (!trip) notFound();
+
+  return (
+    <main id="main-content" className="shell content-page trip-detail">
+      <nav aria-label="Breadcrumb" className="breadcrumb">
+        <Suspense fallback={<Link href="/packages">Travel packages</Link>}>
+          <CatalogueLink searchParams={searchParams} />
+        </Suspense>
+        <span aria-hidden="true">/</span><span aria-current="page">{trip.title}</span>
+      </nav>
+      <div className="page-intro">
+        <p className="trip-meta">{trip.place}<span aria-hidden="true">·</span>{trip.days} days<span aria-hidden="true">·</span>{trip.style}</p>
+        <h1>{trip.title}</h1>
+        <p>{trip.summary}</p>
+      </div>
+      <div className="detail-image">
+        <Image src={trip.image} alt={trip.imageAlt} fill preload sizes="(max-width: 600px) calc(100vw - 36px), 1160px" />
+      </div>
+      <div className="detail-grid">
+        <aside className="trip-facts" aria-labelledby="facts-heading">
+          <h2 id="facts-heading">Trip at a glance</h2>
+          <dl>
+            <div><dt>Duration</dt><dd>{trip.days} days</dd></div>
+            <div><dt>Example price</dt><dd>{tripPrice(trip.price)} / person</dd></div>
+            <div><dt>Departures</dt><dd>Dates to be confirmed</dd></div>
+          </dl>
+          <p>Sample itinerary and pricing for the catalogue preview.</p>
+          <a className="button button-outline" href="#itinerary">View itinerary</a>
+        </aside>
+        <div className="detail-copy">
+          <section id="itinerary">
+            <h2>Itinerary</h2>
+            <ol className="itinerary">
+              {trip.itinerary.map((stop) => (
+                <li key={stop.days}>
+                  <p className="itinerary-days">{stop.days}</p>
+                  <h3>{stop.title}</h3>
+                  <p>{stop.description}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+          <section><h2>Accommodation</h2><p>{trip.accommodation}</p></section>
+          <div className="detail-lists">
+            <section><h2>Included</h2><ul>{trip.inclusions.map((item) => <li key={item}>{item}</li>)}</ul></section>
+            <section><h2>Excluded</h2><ul>{trip.exclusions.map((item) => <li key={item}>{item}</li>)}</ul></section>
+          </div>
+        </div>
+      </div>
+    </main>
+  );
+}

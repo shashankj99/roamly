@@ -1,69 +1,41 @@
 import Image from "next/image";
+import Link from "next/link";
+import { TripCards, TripSearch } from "./_components/trip-discovery";
+import { trips } from "./_components/trips";
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main id="main-content">
+      <section className="hero" aria-labelledby="home-heading">
+        <div className="hero-scene">
+          <Image src="/travel/hero.webp" alt="" fill preload sizes="(max-width: 600px) 100vw, 96vw" className="hero-photo" />
+          <div className="shell hero-content">
+            <h1 id="home-heading">Nepal and<br />beyond.</h1>
+            <p>Find your next trek, lakeside break, or trip abroad.</p>
+          </div>
+          <p className="hero-location"><span aria-hidden="true" />Pheriche Valley, Nepal</p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="shell home-search"><TripSearch /></div>
+      </section>
+
+      <section id="featured" className="shell featured" aria-labelledby="featured-heading">
+        <div className="section-heading">
+          <div>
+            <h2 id="featured-heading">Featured trips</h2>
+            <p>Explore itineraries in the Himalayas and further afield.</p>
+          </div>
+          <Link href="/packages" className="button button-outline">View all trips</Link>
         </div>
-      </main>
-    </div>
+        <TripCards trips={trips} />
+      </section>
+
+      <section className="shell browse-section" aria-labelledby="browse-heading">
+        <h2 id="browse-heading">Where would you like to go?</h2>
+        <div className="browse-choices">
+          <Link href="/packages?region=nepal" className="browse-choice"><strong>Explore Nepal</strong><span>Mountain trails and lakeside stays</span></Link>
+          <Link href="/packages?region=international" className="browse-choice"><strong>Travel abroad</strong><span>International trips and itineraries</span></Link>
+        </div>
+      </section>
+    </main>
   );
 }
