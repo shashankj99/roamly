@@ -41,7 +41,7 @@ async function RequestDetail({ params }: Pick<Props, "params">) {
               <div><dt>Provider</dt><dd>{result.request.provider}</dd></div>
               <div><dt>Pickup</dt><dd>{result.request.pickup} · {rentalTime(result.request.starts_at)}</dd></div>
               <div><dt>Return</dt><dd>{result.request.dropoff} · {rentalTime(result.request.ends_at)}</dd></div>
-              <div><dt>Listed daily rate</dt><dd>{quoteAmount(result.request.daily_minor, result.request.currency)}</dd></div>
+              <div><dt>Listed daily rate</dt><dd>{result.request.rate_on_request ? "Rate on request" : quoteAmount(result.request.daily_minor, result.request.currency)}</dd></div>
               {result.request.quote_minor !== null && <div><dt>Quoted total</dt><dd>{quoteAmount(result.request.quote_minor, result.request.currency)}</dd></div>}
               {result.request.booking_reference && <div><dt>Booking reference</dt><dd>{result.request.booking_reference}</dd></div>}
             </>}
@@ -62,10 +62,11 @@ async function RequestDetail({ params }: Pick<Props, "params">) {
             )
           ) : (
             <>
-              <p className="staff-status">{rentalStatuses[result.request.status]}</p>
+              <p className="staff-status">{result.request.status === "closed" && result.request.booking_reference ? "Cancelled" : rentalStatuses[result.request.status]}</p>
               {result.request.status === "requested" && <SubmissionForm
                 id="quote-rental" label="Record shared quote" action={updateRentalRequest.bind(null, reference, "quoted")}
                 fields={[
+                  ...(result.request.rate_on_request ? [{ name: "provider", label: "Verified rental provider", required: true, limit: 120 }] : []),
                   { name: "amount", label: `Quoted total (${result.request.currency})`, required: true, limit: 12 },
                   { name: "terms", label: "Quoted terms, fees and inclusions", kind: "textarea", required: true, limit: 2000 },
                   { name: "verified", label: "I checked availability and price with the provider and shared the quote with the traveller.", kind: "checkbox", required: true },
@@ -85,8 +86,13 @@ async function RequestDetail({ params }: Pick<Props, "params">) {
                     fields={[{ name: "note", label: "Reason for closing", kind: "textarea", required: true, limit: 1000 }]} />
                 </details>
               )}
+              {result.request.status === "confirmed" && staff.canManageBookings && <details className="staff-request-close">
+                <summary>Cancel booking</summary>
+                <SubmissionForm id="cancel-rental" label="Cancel rental booking" action={updateRentalRequest.bind(null, reference, "cancelled")}
+                  fields={[{ name: "note", label: "Reason for cancellation", kind: "textarea", required: true, limit: 1000 }]} />
+              </details>}
               <ol className="staff-timeline">{result.events.map((event) => <li key={event.id}>
-                <strong>{rentalStatuses[event.status]}</strong><p>{event.staff_name} · <QueueTime value={event.created_at} /></p>
+                <strong>{event.status === "cancelled" ? "Cancelled" : rentalStatuses[event.status]}</strong><p>{event.staff_name} · <QueueTime value={event.created_at} /></p>
                 {event.note && <p className="staff-message">{event.note}</p>}
               </li>)}</ol>
             </>

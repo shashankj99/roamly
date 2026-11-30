@@ -5,24 +5,33 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "build:memory": "NODE_OPTIONS='--max-old-space-size=2000' next build",
+    "build": "next build --webpack",
+    "build:memory": "NODE_OPTIONS='--max-old-space-size=2000' next build --webpack",
     "start": "next start",
     "lint": "eslint",
+    "db:seed": "node scripts/seed.mjs",
+    "admin:create": "node scripts/staff-account.mjs create-admin",
+    "agent:create": "node scripts/staff-account.mjs create-agent",
     "staff:create": "node scripts/staff-account.mjs create",
+    "staff:reset": "node scripts/staff-account.mjs reset",
     "staff:disable": "node scripts/staff-account.mjs disable",
     "staff:booking-access": "node scripts/staff-account.mjs booking-access",
     "site:content": "node scripts/site-content.mjs",
-    "staff:booking-management": "node scripts/staff-account.mjs booking-management"
+    "staff:booking-management": "node scripts/staff-account.mjs booking-management",
+    "staff:site-access": "node scripts/staff-account.mjs site-access",
+    "db:backup": "node scripts/backup.mjs"
   },
   "dependencies": {
     "next": "16.4.6",
+    "nodemailer": "^10.6.2",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "sharp": "0.35.6"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.19.4",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",

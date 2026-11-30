@@ -19,14 +19,9 @@ Staff prepare one quote per contacted enquiry in the current workflow. They can 
 
 Staff with booking confirmation access review pending enquiries and verify availability against the accepted quote. Confirmation records one booking reference per enquiry, the confirming staff member, and the confirmation time. The traveller sees the booking reference on their existing quote link. A quote accepted in time can still be confirmed after its validity date, provided the quoted departure has yet to pass.
 
-## Vehicle rental
+## Existing vehicle rental requests
 
-1. The customer searches by pickup and return location, date, and time, then opens a provider offer.
-2. The customer submits a request for that offer. Provide a reference and show that the agency is checking availability when it has yet to be verified.
-3. Staff validate the vehicle and rate with the provider, including any deposit, fees, mileage or driver terms that apply. Send the quote and capture acceptance.
-4. Confirm once the agency's confirmation conditions are satisfied. Store the agreed provider, dates, rate and terms. Show pickup and return details in the customer's account when available.
-
-The working baseline uses agency verification. Instant confirmation and provider integrations depend on the availability and booking rules eventually selected.
+Staff can continue servicing previously submitted rental requests. Validate the vehicle and rate with the provider, share the quote, record acceptance and confirm. New public rental bookings use direct customer reservations.
 
 ## Stages and follow-up
 
@@ -39,3 +34,7 @@ The working baseline uses agency verification. Instant confirmation and provider
 | Confirm, reject, cancel | Authorized decisions that record an actor, time, and reason where applicable. |
 
 Track booking progression, payment status, and provider availability as distinct concerns. A pending payment can coexist with a confirmed booking if agency policy allows it. On cancellation, record the outcome in the booking history and handle any refund according to the agreed policy. Keep internal notes in the agency workspace and provide a separate customer-facing update.
+
+## Direct customer reservations
+
+Flights, hotels, and vehicle rentals use verified, pre-published agency inventory. The customer searches, reviews terms and the total, signs in, and reserves available capacity. Roamly records the reservation and allocation together. A staff cancellation releases capacity. Supplier ticketing and inventory synchronization require supplier access. Sandbox payments verify the payment flow using test funds.

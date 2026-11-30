@@ -57,7 +57,7 @@ async function EnquiryDetail({ params, searchParams }: Props) {
             <div><dt>Email</dt><dd><a className="text-link" href={`mailto:${encodeURIComponent(enquiry.contact_email).replace("%40", "@")}`}>{enquiry.contact_email}</a></dd></div>
             <div><dt>Received</dt><dd><QueueTime value={enquiry.created_at} /></dd></div>
             <div><dt>Source</dt><dd>{enquirySourceLabel(enquiry.source)}</dd></div>
-            <div><dt>Assigned staff</dt><dd>{enquiry.assigned_staff_name ?? "Unassigned"}</dd></div>
+            <div><dt>Assigned team member</dt><dd>{enquiry.assigned_staff_name ?? "Unassigned"}</dd></div>
           </dl>
           <h3>{enquiry.created_by_name ? "Request details" : "Traveller message"}</h3>
           <p className="staff-message">{enquiry.message ?? "No message provided."}</p>

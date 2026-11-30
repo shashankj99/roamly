@@ -18,32 +18,32 @@ export const contactTopics = {
 export type ContactTopic = keyof typeof contactTopics;
 
 export const services = [
-  { slug: "visa-services", title: contactTopics.visa, topic: "visa", intro: "Browse sample visa appointments by destination." },
-  { slug: "flight-services", title: contactTopics.flights, topic: "flights", intro: "Compare flight times and fares by route and cabin." },
-  { slug: "hotel-services", title: contactTopics.hotels, topic: "hotels", intro: "Search stays by destination, dates and group size." },
-  { slug: "travel-insurance", title: contactTopics.insurance, topic: "insurance", intro: "Compare sample travel cover plans for your trip." },
-  { slug: "custom-travel-planning", title: contactTopics.custom, topic: "custom", intro: "Build a sample itinerary around your destination and travel style." },
+  { slug: "visa-services", title: contactTopics.visa, topic: "visa", intro: "Get help planning your visa application." },
+  { slug: "flight-services", title: contactTopics.flights, topic: "flights", intro: "Search by route and travel dates and reserve available seats." },
+  { slug: "hotel-services", title: contactTopics.hotels, topic: "hotels", intro: "Search available stays by destination, dates and group size." },
+  { slug: "travel-insurance", title: contactTopics.insurance, topic: "insurance", intro: "Ask about travel cover for your trip." },
+  { slug: "custom-travel-planning", title: contactTopics.custom, topic: "custom", intro: "Plan an itinerary around your destination and travel style." },
 ] as const;
 
 export const resources: Record<string, Resource> = {
   "about": {
     title: "About Roamly",
     intro: "Roamly helps travellers plan trips in Nepal and abroad, from choosing an itinerary to coordinating the details with the travel team.",
-    sections: [{ heading: "How planning works", text: "Browse the packages for ideas, or choose a service to compare sample options for your dates. You can complete a simulated booking directly on Roamly." }],
+    sections: [{ heading: "How planning works", text: "Browse packages for ideas, then share your dates and preferences with the travel team for a quote." }],
   },
   "services": {
     title: "Travel services",
-    intro: "Search and book sample travel services through Roamly.",
+    intro: "Get help with the arrangements for your trip.",
     category: true,
   },
   "faqs": {
     title: "Frequently asked questions",
     intro: "Find out how enquiries, quotations and bookings work.",
     sections: [
-      { heading: "How do I start a booking?", text: "Choose a service, search for your dates, and select an available option. You can review the total before confirming your demo booking." },
-      { heading: "Can I change my search dates?", text: "Yes. Update your dates in the search panel to see the options for that period." },
-      { heading: "When is my booking confirmed?", text: "Your demo booking is confirmed after checkout. You’ll see a booking reference and can reopen it from Your trips in the same browser." },
-      { heading: "How can I book a rental?", text: "Search by pickup and return details, choose a vehicle, and review the total before confirming your demo booking." },
+      { heading: "How do I start a booking?", text: "Open a package or rental offer to request a quote. For other services, send the travel team your dates, destination and group size." },
+      { heading: "Can I change my search dates?", text: "If you’ve already sent a request, contact the travel team with your reference and updated dates." },
+      { heading: "When is my booking confirmed?", text: "The travel team verifies availability and confirms the booking after you accept the quote. Use the email on your request to find it in your traveller account." },
+      { heading: "How can I book a rental?", text: "Choose a provider offer and send your pickup and return details. The travel team will check availability and pricing with the provider." },
     ],
   },
   "travel-guides": {

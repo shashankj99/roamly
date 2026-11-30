@@ -1,72 +1,83 @@
 # Roamly
 
-Roamly is a travel booking demo and operations portal. The public demo supports self-service search, checkout and confirmation.
+Roamly is a travel agency website with a traveller account, an agency workspace and an admin portal. Travellers search and reserve flights, hotels and rentals directly from inventory published by the agency. Custom travel and package quotations retain their own workflows.
 
-## Local development
+## Run locally
 
 Use Node.js 24 or later.
 
 ```sh
 npm ci
-npm run dev
+test -f .env.local || cp .env.example .env.local
+npm run db:seed
+npm run dev -- --webpack
 ```
 
-Open [Roamly in your browser](http://localhost:3000). Use `npm run dev -- --webpack` if the development environment prevents Turbopack’s CSS worker from starting.
+Open [the website](http://localhost:3000), [Your trips](http://localhost:3000/account), [Agency sign-in](http://localhost:3000/staff/sign-in), or [Admin sign-in](http://localhost:3000/admin/sign-in).
 
-## Customer booking demo
+`db:seed` inserts the Everest Base Camp, Pokhara and Bali itineraries and preserves existing entries, including entries the agency has unpublished. Package prices are indicative. The seed also publishes sample flight schedules for the next 30 days, three sample hotel offers and three sample rental offers. Sample results support test reservations and sandbox checkout. Verified inventory published by the agency is available for direct travel reservations. There are no pre-created customer accounts or bookings. The seed lives in [data/catalogue.json](data/catalogue.json).
 
-The public Flights, Hotels, Vehicle rentals, Packages and Services pages use local sample inventory. Open a service, search dates and group size, select a result, then confirm with the prefilled sample contact details. **Your trips** reopens confirmations from the same browser for 30 days. Demo availability and confirmations are stored in SQLite. Checkout simulates payment and sends no emails, charges or requests to suppliers.
+## Configure Gmail and checkout
 
-The sample visa flow demonstrates reserving an appointment. Travel cover demonstrates plan selection. Neither creates an application or an insurance policy. The existing staff workspace tracks agency records separately from demo bookings.
+Set these values in `.env.local` for development and in the host’s secret configuration for deployment. Restart the app after changing credentials.
 
-## SQLite
+| Variable | Purpose |
+| --- | --- |
+| `GMAIL_SMTP_USER` | Gmail or Google Workspace sender address. Also used as the public email when `ROAMLY_CONTACT_EMAIL` is unset. |
+| `GMAIL_SMTP_APP_PASSWORD` | Google App Password for the sender, with 2-Step Verification enabled on that account. |
+| `ROAMLY_ACCOUNT_CODE_SECRET` | Random server-side secret of at least 32 characters. Generate one with `openssl rand -hex 32`. |
+| `ROAMLY_SITE_URL` | The public HTTPS origin for payment returns and email links, with no path. Use a reachable HTTPS test host for end-to-end checkout. |
+| `KHALTI_SANDBOX_SECRET_KEY` | Secret from the Khalti sandbox merchant dashboard. |
+| `ESEWA_SANDBOX` | Set to `enabled` to use the official `EPAYTEST` UAT configuration. Set `ESEWA_SANDBOX_PRODUCT_CODE` and `ESEWA_SANDBOX_SECRET_KEY` for a different eSewa UAT merchant. |
+| `FONEPAY_SANDBOX_MERCHANT_CODE`, `FONEPAY_SANDBOX_SECRET_KEY`, `FONEPAY_SANDBOX_API_USER`, `FONEPAY_SANDBOX_API_PASSWORD` | Credentials and status API access issued for the Fonepay merchant sandbox. Set `FONEPAY_SANDBOX_VERIFY_URL` to the sandbox transaction-status URL issued with the merchant credentials when it differs from the web integration specification. |
+| `ROAMLY_CONTACT_EMAIL` | Optional public email override. |
+| `ROAMLY_WHATSAPP` | Optional WhatsApp override. The default is +977 976-5483050. |
+| `ROAMLY_DB_PATH` | Absolute SQLite path on private persistent storage. Locally defaults to `.data/roamly.sqlite`. |
 
-Package enquiries use the built-in `node:sqlite` driver. The first database access creates and migrates `.data/roamly.sqlite`. The `.data/` directory is ignored by Git.
+Roamly sends account sign-in codes through Gmail SMTP over TLS. With Gmail and the public origin configured, staff can email a package quotation or booking confirmation from the enquiry. Staff can also share the quote through WhatsApp and mark it sent. [Google App Passwords](https://support.google.com/accounts/answer/185833)
 
-For deployment, set `ROAMLY_DB_PATH` to an absolute file path on persistent local storage outside the public directory and deployment output. Give the Node process read and write access to the database and its directory.
+Configured providers appear in **Your trips** on eligible NPR bookings. Khalti, eSewa and Fonepay open hosted sandbox checkout. Roamly verifies status, the merchant order and the booking amount with the provider before recording a test receipt. A booking has one active sandbox payment attempt. Test payments are separate from real revenue and agency settlement.
 
-## Staff workspace
+[Khalti Web Checkout](https://docs.khalti.com/khalti-epayment/) · [eSewa ePay v2](https://developer.esewa.com.np/pages/Epay) · [Fonepay Checkout merchant onboarding](https://fonepay.com/faqs)
 
-Create a named staff account on the same machine and against the same database the app uses.
+## Provision the workspaces
+
+Create individual accounts against the same SQLite file the app uses. Each command displays a generated password once.
 
 ```sh
-npm run staff:create -- staff@example.com "Staff Name"
+npm run admin:create -- admin@your-agency.example "Agency Administrator"
+npm run staff:create -- team@your-agency.example "Agency Staff"
+npm run agent:create -- agent@your-agency.example "Travel Agent"
 ```
 
-Save the generated password. The command displays it once. Open [Staff sign-in](http://localhost:3000/staff/sign-in) to review the shared package enquiry queue. For a custom database path, set the same `ROAMLY_DB_PATH` for the command and the application. Staff sessions use HTTPS in production.
+- **Admin** uses `/admin/sign-in` and has booking confirmation, booking management and site publishing permissions.
+- **Agency staff** uses `/staff/sign-in` and can work the team enquiry and request queues. Grant booking confirmation with `npm run staff:booking-access -- email grant`, booking management with `npm run staff:booking-management -- email grant`, and publishing with `npm run staff:site-access -- email grant`. Use `revoke` to remove a grant.
+- **Agents** use the agency sign-in and see their assigned package records.
+- **Travellers** use `/account`. The first verified sign-in creates an account linked to enquiries and bookings made with that email address.
 
-Run `npm run staff:disable -- staff@example.com` to revoke staff access and invalidate existing sessions while preserving activity history.
+Use `npm run staff:reset -- email` to rotate a workspace password and invalidate active sessions. Use `npm run staff:disable -- email` to revoke access while preserving activity history.
 
-Grant booking confirmation access to designated staff with `npm run staff:booking-access -- staff@example.com grant`. Use `revoke` to remove that permission. Staff can confirm from the full quotation on a pending enquiry after verifying availability.
+## Operate bookings
 
-Active staff can open **Bookings** to search confirmed package bookings and review the original quotation and enquiry activity.
+For a package, submit an enquiry or create one in the workspace. Record initial contact, finalize and send a quote, then capture the traveller's response. Verify availability and confirm the booking. The booking and voucher appear in the traveller account.
 
-In the staff sidebar, expand **Enquiries** and choose **Create New Enquiry** to log a package request received by phone, email, or WhatsApp. The traveller’s email is required for quote acceptance. The enquiry enters the shared queue as **New enquiry**, with the source and the staff member who logged it recorded in the detail view.
+For **Flights**, **Hotels** and **Vehicle rentals**, go to **Bookable inventory** in the staff workspace and publish seats, rooms or vehicles the agency has verified and is authorized to sell. Use one listing per independently managed pool of inventory and keep its availability current with the supplier. Enter times in Nepal local time. Flights use one listing per flight and cabin, with each leg counted separately. Hotel prices are per room per night and rental prices are per vehicle per day.
 
-## Public site and request inbox
+Customers search, select an option, sign in and reserve. Roamly checks availability and price again before reserving capacity, then opens checkout. The checkout page shows configured sandbox payment methods or an availability message. Customers can reopen checkout for an existing reservation from **Your trips**. Staff can open the reservation from **Bookings** and cancel it to release capacity. Airline ticket issuance and supplier synchronization require supplier integrations. Historical rental requests can still be serviced through **Requests**.
 
-Use **Requests** in the staff workspace for contact and vehicle rental enquiries. Staff can mark contact enquiries handled and record rental quotes after checking availability and sharing the terms with the traveller. A staff member with booking confirmation access can confirm the rental after the traveller accepts. Keep the provider terms, fees, inclusions and deposit information together in the recorded quote.
+Booking managers can record completed offline package payments or refunds and settle approved package agent commissions.
 
-Set `ROAMLY_CONTACT_EMAIL` and `ROAMLY_WHATSAPP` (an international number with country code) before building to show the corresponding public contact links. Newsletter signups are stored with their consent timestamp. A campaign sender and unsubscribe workflow must be configured before any marketing mail is sent.
+To enable private file exchange, set `ROAMLY_BOOKING_DOCUMENTS=enabled` after agreeing access and retention with the agency. Booking managers can upload one agency-issued invoice PDF and open a request for one traveller PDF per booking. Each file can be up to 768 KB. Booking managers and the traveller who owns the booking can access the files. Files are stored in SQLite and included in backups.
 
-An operator with access to the application database can run `npm run site:content -- path/to/content.json` to add or update homepage and rental listings. Use the same `ROAMLY_DB_PATH` as the application. Changes are keyed by slug. Set `published` to `false` to unpublish a listing, and use one published banner at a time.
+## Publish agency content
 
-- `campaigns` is an array of objects with `slug`, `kind` (`banner`, `promotion`, or `testimonial`), `heading`, `body`, and `published`. Promotions and banners can include `href` and `label`. Use an internal path such as `/packages`. Publish only approved offers and reviews.
-- `rentalOffers` is an array of objects with `slug`, `provider`, `vehicle`, `seats`, `pickup`, `dropoff`, `currency` (`NPR` or `USD`), `dailyMinor`, `terms`, and `published`. Use whole minor units for the daily rate. The agency verifies availability for every request.
-- `packages` is an array of objects with `slug`, `title`, `place`, `region` (`nepal` or `international`), `style`, `days`, `price` (whole USD per person), `image`, `imageAlt`, `summary`, `itinerary` (objects with `days`, `title`, and `description`), `accommodation`, `inclusions` and `exclusions` (arrays of strings), `terms`, `published`, and `featured`. Optional fields are `nextDeparture` (`YYYY-MM-DD`) and `gallery` (objects with `image` and `alt`). Photos use local `/travel/` paths. To remove a listing from public discovery, submit its `slug` with `published: false`.
+Admins and authorized staff can open **Site content** to edit travel packages, maintain legacy rental records, publish homepage banners or promotions, add traveller reviews, and update policy pages. Choose an entry from the list, make changes in the form and save. Use **Visibility** to show or hide an entry. For a new package, add itinerary stops and choose a cover and optional gallery photos from **Photo library**. Photos can be uploaded directly as JPEG, PNG or WebP files up to 4 MB.
 
-- `policies` is an array of entries with a `slug` matching `privacy-policy`, `terms-and-conditions`, or `cancellation-and-refund-policy`, and a `body` containing the approved copy.
+Publish agency-approved rates, offers, policies and reviews. Newsletter signup stores consent. Sending campaigns requires a mailing and unsubscribe process.
 
-Publish the approved policies and replace the sample package catalogue before launch. Use a persistent SQLite volume and test backup and restore on the deployment host.
+## Deploy and verify
 
-## Booking management
-
-Run `npm run staff:booking-management -- staff@example.com grant` for authorised booking managers. This permission allows assignment, recording offline quote acceptance, declining requests awaiting confirmation, cancelling confirmed package bookings, and recording completed offline payments and refunds. Use `revoke` to remove access. Confirmation has its own permission.
-
-Booked prices and payment records retain the quoted currency. Record only completed transactions. The ledger records payments and refunds made through existing agency channels. It uses the booking price as the maximum net amount received and prevents refunds above the recorded net amount. Payment totals and outstanding balances on the dashboard apply to package bookings. Monthly net payments group transactions by their recorded date and currency.
-
-## Traveller accounts
-
-Provide `RESEND_API_KEY`, `ROAMLY_AUTH_EMAIL_FROM` (a verified sender), and a random `ROAMLY_ACCOUNT_CODE_SECRET` of at least 32 characters. Keep the key and secret server-side. The customer account uses the [Resend email API](https://resend.com/docs/api-reference/emails/send-email) to deliver one-time codes. Customers use the same email they provided for their requests and bookings.
-
-Verified customers can edit their display name, see their trips and rentals, review package payment history, and download confirmed booking vouchers. Agency invoice issuance, passenger-document access and retention, online payments, agent role boundaries and commissions still require business rules or production integrations.
+1. Configure the HTTPS host, a persistent private SQLite location and the integrations above. Seed the catalogue and provision the named accounts.
+2. Run `npm run lint`, `npm run build` and `npm run start`. Keep the database outside the app’s build output and public directory.
+3. Verify Gmail delivery and both workspace logins. On the test deployment, publish test inventory, make an NPR reservation, and complete checkout with each configured provider’s test wallet. Check the receipt in **Your trips** and the sandbox status in **Bookings**.
+4. Run `npm run db:backup -- /absolute/private/path/roamly-backup.sqlite` to create a verified SQLite snapshot. Test recovery against a separate database before replacing an active file.

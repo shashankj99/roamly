@@ -5,20 +5,20 @@ import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { cache } from "react";
 import { getDatabase, writeTransaction } from "./database";
+import { gmailConfigured, sendAgencyMail } from "./mailer";
 
-const cookieName = "roamly_customer";
+const cookieName = "roamly_traveller";
+const legacyCookieName = "roamly_customer";
 const maxAge = 8 * 60 * 60;
 const codeAge = 10 * 60 * 1000;
 
-function mailConfiguration() {
-  const apiKey = process.env.RESEND_API_KEY;
-  const sender = process.env.ROAMLY_AUTH_EMAIL_FROM;
+function accountCodeSecret() {
   const secret = process.env.ROAMLY_ACCOUNT_CODE_SECRET;
-  return apiKey && sender && secret && secret.length >= 32 ? { apiKey, sender, secret } : null;
+  return secret && secret.length >= 32 ? secret : null;
 }
 
 export function customerLoginAvailable() {
-  return Boolean(mailConfiguration());
+  return Boolean(accountCodeSecret()) && gmailConfigured();
 }
 
 function codeHash(secret: string, email: string, code: string) {
@@ -30,10 +30,10 @@ function sessionHash(token: string) {
 }
 
 export async function sendCustomerCode(email: string) {
-  const config = mailConfiguration();
-  if (!config) return "unavailable";
+  const secret = accountCodeSecret();
+  if (!secret || !gmailConfigured()) return "unavailable";
   const code = String(randomInt(100_000_000)).padStart(8, "0");
-  const hash = codeHash(config.secret, email, code);
+  const hash = codeHash(secret, email, code);
   const now = Date.now();
   const reserved = writeTransaction((db) => {
     const last = db.prepare("SELECT sent_at FROM customer_sign_in_codes WHERE email = ?").get(email);
@@ -57,19 +57,9 @@ export async function sendCustomerCode(email: string) {
   if (!reserved) return "limited";
 
   try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${config.apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from: config.sender,
-        to: [email],
-        subject: "Your Roamly sign-in code",
-        text: `Your Roamly sign-in code is ${code}. It expires in 10 minutes. If you did not request it, you can ignore this email.`,
-      }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(6000),
-    });
-    if (response.ok) return "sent";
+    const sent = await sendAgencyMail(email, "Your Roamly sign-in code",
+      `Your Roamly sign-in code is ${code}. It expires in 10 minutes. If you did not request it, you can ignore this email.`);
+    if (sent) return "sent";
   } catch {
     // Keep the resend cooldown in place even when delivery has an uncertain outcome.
   }
@@ -77,42 +67,48 @@ export async function sendCustomerCode(email: string) {
 }
 
 export async function verifyCustomerCode(email: string, code: string) {
-  const config = mailConfiguration();
-  if (!config) return false;
+  const secret = accountCodeSecret();
+  if (!secret) return false;
   const store = await cookies();
   const token = randomBytes(32).toString("base64url");
   const now = Date.now();
   const oldToken = store.get(cookieName)?.value;
+  const legacyToken = store.get(legacyCookieName)?.value;
   const verified = writeTransaction((db) => {
     const eligible = db.prepare(`
       UPDATE customer_sign_in_codes SET attempts = attempts + 1
       WHERE email = ? AND sent_at > ? AND attempts < 5 RETURNING code_hash
     `).get(email, now - codeAge);
-    if (!eligible || !timingSafeEqual(Buffer.from(String(eligible.code_hash)), Buffer.from(codeHash(config.secret, email, code)))) return false;
+    if (!eligible || !timingSafeEqual(Buffer.from(String(eligible.code_hash)), Buffer.from(codeHash(secret, email, code)))) return false;
     db.prepare("DELETE FROM customer_sign_in_codes WHERE email = ?").run(email);
     db.prepare("INSERT INTO customer_users (email, created_at) VALUES (?, ?) ON CONFLICT (email) DO NOTHING")
       .run(email, new Date(now).toISOString());
     const customer = db.prepare("SELECT id FROM customer_users WHERE email = ?").get(email);
     if (!customer) throw new Error("Customer could not be created");
     db.prepare("DELETE FROM customer_sessions WHERE expires_at <= ?").run(now);
-    if (oldToken) db.prepare("DELETE FROM customer_sessions WHERE token_hash = ?").run(sessionHash(oldToken));
+    const revoke = db.prepare("DELETE FROM customer_sessions WHERE token_hash = ?");
+    for (const previous of [oldToken, legacyToken]) if (previous) revoke.run(sessionHash(previous));
     db.prepare("INSERT INTO customer_sessions VALUES (?, ?, ?)").run(sessionHash(token), customer.id, now + maxAge * 1000);
     return true;
   });
   if (!verified) return false;
-  store.set(cookieName, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/account", maxAge });
+  if (legacyToken) clearSessionCookie(store, legacyCookieName, "/account");
+  store.set(cookieName, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge });
   return true;
 }
 
 export const getCustomer = cache(async () => {
   await connection();
-  const token = (await cookies()).get(cookieName)?.value;
+  const store = await cookies();
+  const currentToken = store.get(cookieName)?.value;
+  const token = currentToken ?? store.get(legacyCookieName)?.value;
   if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
-  return getDatabase().prepare(`
+  const customer = getDatabase().prepare(`
     SELECT users.id, users.name, users.email FROM customer_sessions AS sessions
     JOIN customer_users AS users ON users.id = sessions.customer_id
     WHERE sessions.token_hash = ? AND sessions.expires_at > ?
-  `).get(sessionHash(token), Date.now()) as { id: number; name: string | null; email: string } | undefined ?? null;
+  `).get(sessionHash(token), Date.now()) as { id: number; name: string | null; email: string } | undefined;
+  return customer ? { ...customer, sitewide: Boolean(currentToken) } : null;
 });
 
 export async function updateCustomerName(name: string) {
@@ -121,9 +117,19 @@ export async function updateCustomerName(name: string) {
   return Boolean(getDatabase().prepare("UPDATE customer_users SET name = ? WHERE id = ?").run(name, customer.id).changes);
 }
 
+function clearSessionCookie(store: Awaited<ReturnType<typeof cookies>>, name: string, path: string) {
+  store.set(name, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path, maxAge: 0 });
+}
+
 export async function clearCustomerSession() {
   const store = await cookies();
-  const token = store.get(cookieName)?.value;
-  if (token) getDatabase().prepare("DELETE FROM customer_sessions WHERE token_hash = ?").run(sessionHash(token));
-  store.set(cookieName, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/account", maxAge: 0 });
+  writeTransaction((db) => {
+    const revoke = db.prepare("DELETE FROM customer_sessions WHERE token_hash = ?");
+    for (const name of [cookieName, legacyCookieName]) {
+      const token = store.get(name)?.value;
+      if (token) revoke.run(sessionHash(token));
+    }
+  });
+  clearSessionCookie(store, cookieName, "/");
+  clearSessionCookie(store, legacyCookieName, "/account");
 }

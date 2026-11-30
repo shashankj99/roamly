@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { quoteAmount } from "@/app/_components/quote-terms";
-import { readStaffPackageBookings } from "@/app/_data/package-bookings";
+import { rentalTime } from "@/app/_components/rental-terms";
+import { documentsEnabled } from "@/app/_data/booking-documents";
+import { readStaffBookings } from "@/app/_data/package-bookings";
 import { queueSearch, readQueueFilters } from "@/app/staff/enquiry-status";
 import { PreferredDate, QueueTime, StaffAccount, StatusLabel } from "../queue-ui";
 
@@ -23,18 +25,18 @@ async function BookingList({ searchParams }: Pick<Props, "searchParams">) {
   const { q, page: requestedPage, status: requestedStatus } = await searchParams;
   const { query, page } = readQueueFilters({ q, page: requestedPage });
   const status = requestedStatus === "confirmed" || requestedStatus === "cancelled" ? requestedStatus : null;
-  const { staff, entries, count, currentPage, lastPage } = await readStaffPackageBookings({ query, page, status });
+  const { staff, entries, count, currentPage, lastPage } = await readStaffBookings({ query, page, status });
 
   return (
     <>
       <header className="staff-page-heading">
-        <h1>Package bookings</h1>
+        <h1>Bookings</h1>
         <StaffAccount name={staff.name} />
       </header>
       <section className="staff-panel" aria-label="Bookings list">
         <form className="staff-filters" role="search" aria-label="Search bookings" action="/staff/bookings" key={`${query}:${status}`}>
           <label className="search-field">Search bookings
-            <input type="search" name="q" defaultValue={query} maxLength={100} placeholder="Booking reference, traveller or package" />
+            <input type="search" name="q" defaultValue={query} maxLength={100} placeholder="Reference, traveller or booking name" />
           </label>
           <label className="search-field search-region">Status
             <select name="status" defaultValue={status ?? ""}><option value="">All statuses</option><option value="confirmed">Confirmed</option><option value="cancelled">Cancelled</option></select>
@@ -47,30 +49,33 @@ async function BookingList({ searchParams }: Pick<Props, "searchParams">) {
           <p>Latest confirmations first · Nepal time</p>
         </div>
         {entries.length ? (
-          <table className="staff-table staff-bookings-table" aria-label="Package bookings">
+          <table className="staff-table staff-bookings-table" aria-label="Bookings">
             <thead>
-              <tr><th scope="col">Booking</th><th scope="col">Package</th><th scope="col">Confirmed</th><th scope="col">Group total</th></tr>
+              <tr><th scope="col">Booking</th><th scope="col">Booked service</th><th scope="col">Confirmed</th><th scope="col">Group total</th></tr>
             </thead>
             <tbody>
               {entries.map((entry) => (
                 <tr key={entry.reference}>
                   <td>
-                    <Link className="staff-record-link" href={`/staff/enquiries/${entry.enquiryReference}#quotation`} prefetch={false}>{entry.reference}</Link>
-                    <span className="staff-table-secondary">{entry.contactName}</span>
+                    <Link className="staff-record-link" href={entry.kind === "direct" ? `/staff/bookings/${entry.reference}` : entry.kind === "rental" ? `/staff/requests/${entry.requestReference}` : `/staff/enquiries/${entry.requestReference}#quotation`} prefetch={false}>{entry.reference}</Link>
+                    <span className="staff-table-secondary">{entry.contactName}{Boolean(entry.is_sample) && " · Sample reservation"}</span>
+                    {!entry.is_sample && staff.canManageBookings && documentsEnabled() && <Link className="staff-table-secondary text-link" href={`/staff/documents/${entry.reference}`}>Documents</Link>}
                     <span className="staff-table-secondary"><StatusLabel status={entry.status} /></span>
                   </td>
                   <td>
-                    {entry.packageTitle}
-                    <span className="staff-table-secondary"><PreferredDate value={entry.departure} /> · {entry.travellers} {entry.travellers === 1 ? "traveller" : "travellers"}</span>
+                    {entry.title}
+                    <span className="staff-table-secondary">{entry.kind !== "package" ? rentalTime(entry.departure) : <><PreferredDate value={entry.departure} /> · {entry.travellers} {entry.travellers === 1 ? "traveller" : "travellers"}</>}</span>
                   </td>
                   <td><QueueTime value={entry.confirmedAt} /></td>
-                  <td>{quoteAmount(entry.totalMinor, entry.currency)}</td>
+                  <td>{quoteAmount(entry.totalMinor, entry.currency)}
+                    {entry.sandboxPayment && <span className="staff-table-secondary">{entry.sandboxPayment}</span>}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         ) : (
-          <p className="staff-empty">{query || status ? "No bookings match these filters." : "Confirmed package bookings will appear here."}</p>
+          <p className="staff-empty">{query || status ? "No bookings match these filters." : "Confirmed bookings will appear here."}</p>
         )}
         {lastPage > 1 && (
           <nav className="staff-pagination" aria-label="Booking pages">

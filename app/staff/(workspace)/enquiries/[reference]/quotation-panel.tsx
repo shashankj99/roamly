@@ -1,5 +1,9 @@
 import { quoteAmount, quoteDate } from "@/app/_components/quote-terms";
 import { todayInNepal } from "@/app/_components/travel-dates";
+import { gmailConfigured } from "@/app/_data/mailer";
+import { agencySiteOrigin } from "@/app/_data/site-settings";
+import { SubmissionForm } from "@/app/_components/submission-form";
+import { emailTravellerUpdate } from "./quote-actions";
 import { readStaffPackageQuote } from "@/app/_data/package-quotes";
 import { QueueTime } from "../../queue-ui";
 import { QuoteForm, QuoteSharing } from "./quote-form";
@@ -18,6 +22,8 @@ export async function QuotationPanel({ enquiryId, reference, returnSearch, prefe
   if (!quote && status !== "contacted") return null;
 
   const today = todayInNepal();
+  const canShare = status === "contacted" && !quote?.sharedAt && Boolean(quote?.token) && Boolean(quote && quote.validUntil >= today);
+  const canEmail = gmailConfigured() && agencySiteOrigin();
   const stage = quote?.acceptedAt ? "Response received" : quote?.sharedAt ? "Sent" : quote?.issuedAt ? "Finalized" : "Draft";
   return (
     <section className="staff-panel staff-detail-panel staff-quotation" aria-labelledby="quotation">
@@ -43,9 +49,12 @@ export async function QuotationPanel({ enquiryId, reference, returnSearch, prefe
           )}
           <QuoteSharing
             reference={reference} returnSearch={returnSearch} token={quote.token}
-            canMarkSent={status === "contacted" && !quote.sharedAt && quote.validUntil >= today}
+            canMarkSent={canShare}
             canConfirm={status === "pending_confirmation" && Boolean(quote.acceptedAt) && canConfirmBookings && quote.departure >= today}
           />
+          {canEmail && (canShare || status === "confirmed") && <SubmissionForm
+            id="email-quote-update" fields={[]} label={canShare ? "Email quotation" : "Email booking confirmation"}
+            action={emailTravellerUpdate.bind(null, reference, canShare ? "quote" : "confirmation")} />}
         </>
       ) : status === "contacted" && (
         <QuoteForm
@@ -59,7 +68,7 @@ export async function QuotationPanel({ enquiryId, reference, returnSearch, prefe
             returnDate: quote?.returnDate ?? "",
             validUntil: quote?.validUntil ?? "",
             travellers: String(quote?.travellers ?? travellers),
-            currency: quote?.currency ?? "USD",
+            currency: quote?.currency ?? "NPR",
             total: quote ? (quote.totalMinor / 100).toFixed(2) : "",
             inclusions: quote?.inclusions ?? inclusions.join("\n"),
             terms: quote?.terms ?? "",

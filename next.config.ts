@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  serverExternalPackages: ["nodemailer", "sharp"],
   experimental: {
     agentFeedback: true,
+    serverActions: { bodySizeLimit: "5mb" },
   },
   cacheComponents: true,
   partialPrefetching: true,

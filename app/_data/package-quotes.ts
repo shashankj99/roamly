@@ -102,7 +102,7 @@ export async function saveStaffPackageQuote({
   return Boolean(result.changes);
 }
 
-export async function markPackageQuoteShared(enquiryReference: string) {
+export async function markPackageQuoteShared(enquiryReference: string, delivery: "manual" | "email" = "manual") {
   const staff = await requireStaff();
 
   return writeTransaction((database) => {
@@ -118,7 +118,7 @@ export async function markPackageQuoteShared(enquiryReference: string) {
       database.prepare(`
         INSERT INTO package_enquiry_events (enquiry_id, staff_id, status, note)
         VALUES (?, ?, 'quotation_sent', ?)
-      `).run(quote.enquiry_id, staff.id, `Quote ${quote.reference} shared with the traveller.`);
+      `).run(quote.enquiry_id, staff.id, `Quote ${quote.reference} ${delivery === "email" ? "emailed to the traveller" : "shared with the traveller"}.`);
     }
 
     return Boolean(quote);
@@ -144,4 +144,20 @@ export function recordTravellerQuoteResponse(token: string, email: string) {
       .run(quote.enquiry_id);
     return true;
   });
+}
+
+
+export async function readQuoteEmailDetails(reference: string, purpose: "quote" | "confirmation") {
+  await requireStaff();
+  return getDatabase().prepare(`
+    SELECT e.contact_email AS email, q.token, q.package_title AS title, q.reference AS quoteReference, b.reference AS bookingReference
+    FROM package_enquiries e JOIN package_quotes q ON q.enquiry_id = e.id
+    LEFT JOIN package_bookings b ON b.enquiry_id = e.id
+    WHERE e.reference = ? AND q.token IS NOT NULL AND (
+      (? = 'quote' AND e.status = 'contacted' AND q.shared_at IS NULL AND q.valid_until >= ?)
+      OR (? = 'confirmation' AND e.status = 'confirmed' AND b.reference IS NOT NULL)
+    )
+  `).get(reference, purpose, todayInNepal(), purpose) as {
+    email: string; token: string; title: string; quoteReference: string; bookingReference: string | null;
+  } | undefined;
 }

@@ -3,8 +3,8 @@
 import { useActionState } from "react";
 import { loginStaff } from "./actions";
 
-export function SignInForm() {
-  const [error, action, pending] = useActionState(loginStaff, "", "/staff/sign-in");
+export function SignInForm({ portal = "agency" }: { portal?: "agency" | "admin" }) {
+  const [error, action, pending] = useActionState(loginStaff.bind(null, portal), "", portal === "admin" ? "/admin/sign-in" : "/staff/sign-in");
 
   return (
     <form action={action} className="staff-sign-in-form">

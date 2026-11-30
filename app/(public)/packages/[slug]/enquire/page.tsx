@@ -5,8 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { trips } from "@/app/_components/trips";
-import { getCatalogueTrip } from "@/app/_data/package-catalogue";
+import { getCatalogueTrip, starterPackageSlugs } from "@/app/_data/package-catalogue";
 import { hasWebsitePackageEnquiry } from "@/app/_data/package-enquiries";
 import { todayInNepal } from "@/app/_components/travel-dates";
 import { EnquiryForm } from "./enquiry-form";
@@ -14,7 +13,7 @@ import { EnquiryForm } from "./enquiry-form";
 export const metadata: Metadata = { title: "Package enquiry" };
 
 export function generateStaticParams() {
-  return trips.map(({ slug }) => ({ slug }));
+  return starterPackageSlugs.map((slug) => ({ slug }));
 }
 
 async function EnquiryContent({ slug, searchParams }: { slug: string; searchParams: PageProps<"/packages/[slug]/enquire">["searchParams"] }) {

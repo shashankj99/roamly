@@ -1,29 +1,38 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { bookingReturnPath, bookingServices } from "@/app/_components/direct-search";
 import { quoteAmount, quoteDate } from "@/app/_components/quote-terms";
 import { rentalStatuses, rentalTime } from "@/app/_components/rental-terms";
 import { SubmissionForm } from "@/app/_components/submission-form";
 import { todayInNepal } from "@/app/_components/travel-dates";
+import { documentsEnabled } from "@/app/_data/booking-documents";
+import { availableGateways } from "@/app/_data/sandbox-gateways";
 import { getCatalogue } from "@/app/_data/package-catalogue";
 import { customerLoginAvailable } from "@/app/_data/customer-account";
 import { readCustomerTrips } from "@/app/_data/customer-trips";
 import { enquiryStatus, enquiryStatuses } from "@/app/staff/enquiry-status";
-import { requestCode, signInCustomer, signOutCustomer, updateProfile } from "./actions";
+import { signOutCustomer, updateProfile } from "./actions";
+import { CustomerSignInForm } from "./sign-in-form";
 
 export const metadata: Metadata = { title: "Your trips", robots: { index: false, follow: false }, referrer: "no-referrer" };
 
-export default function AccountPage() {
-  return <main id="main-content" className="shell content-page"><Suspense fallback={<p role="status">Loading account…</p>}><Account /></Suspense></main>;
+export default function AccountPage({ searchParams }: PageProps<"/account">) {
+  return <main id="main-content" className="shell content-page"><Suspense fallback={<p role="status">Loading account…</p>}><Account searchParams={searchParams} /></Suspense></main>;
 }
 
-async function Account() {
+async function Account({ searchParams }: Pick<PageProps<"/account">, "searchParams">) {
+  const params = await searchParams;
   const result = await readCustomerTrips();
-  if (!result) return <SignIn />;
+  const next = bookingReturnPath(params.next);
+  if (next && result?.customer.sitewide) redirect(next);
+  if (!result || (next && !result.customer.sitewide)) return <SignIn next={next ?? ""} />;
 
-  const { customer, packages, rentals, payments } = result;
+  const { customer, packages, rentals, direct, payments } = result;
   const titles = new Map(getCatalogue({ includeHidden: true }).map(({ slug, title }) => [slug, title]));
   const today = todayInNepal();
+  const checkoutAvailable = availableGateways().length > 0;
   const packageItems = packages.map((trip) => {
     const status = enquiryStatus(trip.status);
     const title = trip.packageTitle ?? titles.get(trip.packageSlug) ?? trip.packageSlug;
@@ -33,6 +42,8 @@ async function Account() {
         <h3>{title}</h3><p>{status ? enquiryStatuses[status] : trip.status} · {trip.bookingReference ?? trip.reference}</p>
         <p>{trip.departure ? quoteDate(trip.departure) : "Dates to be confirmed"}{trip.returnDate && ` to ${quoteDate(trip.returnDate)}`} · {trip.travellers} {trip.travellers === 1 ? "traveller" : "travellers"}</p>
         {trip.quoteToken && <Link className="text-link" href={`/quotes/${trip.quoteToken}`} prefetch={false}>View quotation</Link>}
+        {documentsEnabled() && trip.bookingReference && <Link className="text-link" href={`/account/${trip.bookingReference}/documents`}>Booking documents</Link>}
+        {checkoutAvailable && trip.currency === "NPR" && trip.status === "confirmed" && trip.bookingReference && <Link className="text-link" href={`/account/${trip.bookingReference}/checkout`}>Booking checkout</Link>}
         {trip.status === "confirmed" && trip.bookingReference && <a className="text-link" href={`/account/${trip.bookingReference}/voucher`}>Download voucher</a>}
       </>
     ) };
@@ -42,14 +53,27 @@ async function Account() {
     upcoming: record.status !== "closed" && record.ends_at.slice(0, 10) >= today,
     card: (
       <>
-        <h3>{record.vehicle} · {record.provider}</h3><p>{rentalStatuses[record.status]} · {record.booking_reference ?? record.reference}</p>
+        <h3>{record.vehicle} · {record.provider}</h3><p>{record.status === "closed" && record.booking_reference ? "Cancelled" : rentalStatuses[record.status]} · {record.booking_reference ?? record.reference}</p>
         <p>{record.pickup} · {rentalTime(record.starts_at)} to {record.dropoff} · {rentalTime(record.ends_at)} (Nepal time)</p>
         {record.quote_minor !== null && <p>Quoted total {quoteAmount(record.quote_minor, record.currency)}</p>}
-        {record.booking_reference && <a className="text-link" href={`/account/${record.booking_reference}/voucher`}>Download voucher</a>}
+        {documentsEnabled() && record.booking_reference && <Link className="text-link" href={`/account/${record.booking_reference}/documents`}>Booking documents</Link>}
+        {checkoutAvailable && record.currency === "NPR" && record.status === "confirmed" && record.booking_reference && <Link className="text-link" href={`/account/${record.booking_reference}/checkout`}>Booking checkout</Link>}
+        {record.status === "confirmed" && record.booking_reference && <a className="text-link" href={`/account/${record.booking_reference}/voucher`}>Download voucher</a>}
       </>
     ),
   }));
-  const records = [...packageItems, ...rentalItems];
+  const directItems = direct.map((record) => ({
+    reference: record.reference, upcoming: record.status === "confirmed" && record.ends_at.slice(0, 10) >= today,
+    card: <>
+      <h3>{record.title}</h3><p>{bookingServices[record.service].label} · {record.status === "confirmed" ? (record.is_sample ? "Sample reservation" : "Reservation confirmed") : "Cancelled"} · {record.reference}</p>
+      <p>{record.summary}</p><p>{rentalTime(record.starts_at)} to {rentalTime(record.ends_at)} (Nepal time)</p>
+      <p>Total {quoteAmount(record.total_minor, "NPR")}</p>
+      {record.status === "confirmed" && <Link className="text-link" href={`/account/${record.reference}/checkout`}>Booking checkout</Link>}
+      {!record.is_sample && documentsEnabled() && <Link className="text-link" href={`/account/${record.reference}/documents`}>Booking documents</Link>}
+      {record.status === "confirmed" && <a className="text-link" href={`/account/${record.reference}/voucher`}>{record.is_sample ? "Download sample reservation" : "Download reservation confirmation"}</a>}
+    </>,
+  }));
+  const records = [...directItems, ...packageItems, ...rentalItems];
 
   return (
     <>
@@ -83,30 +107,16 @@ function TripSection({ title, records, empty }: {
   title: string; records: { reference: string; card: React.ReactNode }[]; empty: string;
 }) {
   return <section className="account-trips"><h2>{title}</h2>
-    {records.length ? <ul>{records.map(({ reference, card }) => <li className="resource-card" key={reference}>{card}</li>)}</ul> : <p>{empty}</p>}
+    {records.length ? <ul>{records.map(({ reference, card }) => <li className="resource-card" key={reference} id={reference}>{card}</li>)}</ul> : <p>{empty}</p>}
   </section>;
 }
 
-function SignIn() {
-  return (
-    <>
-      <header className="page-intro"><h1>Your trips</h1><p>Use the email address from your enquiry or booking to create an account or sign in.</p></header>
-      {customerLoginAvailable() ? (
-        <div className="account-sign-in">
-          <section className="resource-card">
-            <h2>Get a sign-in code</h2>
-            <SubmissionForm id="request-code" action={requestCode} label="Email me a code"
-              fields={[{ name: "email", label: "Email address", kind: "email", required: true, limit: 254 }]} />
-          </section>
-          <section className="resource-card">
-            <h2>Enter your code</h2>
-            <SubmissionForm id="verify-code" action={signInCustomer} label="Sign in" fields={[
-              { name: "email", label: "Email address", kind: "email", required: true, limit: 254 },
-              { name: "code", label: "Eight-digit code", required: true, limit: 8, autoComplete: "one-time-code", inputMode: "numeric" },
-            ]} />
-          </section>
-        </div>
-      ) : <p>Online sign-in is unavailable at the moment. <Link className="text-link" href="/contact">Contact the travel team</Link> for help with your booking.</p>}
-    </>
-  );
+function SignIn({ next }: { next: string }) {
+  const available = customerLoginAvailable();
+  return <section className="resource-card customer-sign-in" aria-labelledby="customer-sign-in">
+    <h1 id="customer-sign-in">Sign in to your trips</h1>
+    <p>Use the email address from your booking to open your account or create one.</p>
+    {!available && <p role="status">Email sign-in is temporarily unavailable. <Link href="/contact" className="text-link">Contact the travel team</Link> for booking help.</p>}
+    <CustomerSignInForm available={available} next={next} />
+  </section>;
 }

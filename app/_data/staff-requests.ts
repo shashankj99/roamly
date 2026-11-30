@@ -27,6 +27,7 @@ type RentalRequest = {
   dropoff: string;
   currency: QuoteCurrency;
   daily_minor: number;
+  rate_on_request: number;
   terms: string;
   starts_at: string;
   ends_at: string;
@@ -48,28 +49,30 @@ type Entry = {
   created_at: string;
   status: string;
 };
-type Event = { id: number; staff_name: string; status: keyof typeof rentalStatuses; note: string | null; created_at: string };
+type Event = { id: number; staff_name: string; status: keyof typeof rentalStatuses | "cancelled"; note: string | null; created_at: string };
 
-export async function readStaffRequests(kind: string, page: number) {
+export async function readStaffRequests(kind: string, page: number, query: string) {
   const staff = await requireStaff();
   const db = getDatabase();
   const source = `
-    SELECT reference, 'contact' as kind, name, topic, created_at,
+    SELECT reference, 'contact' as kind, name, email, topic, created_at,
       CASE WHEN handled_at IS NULL THEN 'open' ELSE 'handled' END AS status FROM contact_requests
     UNION ALL
-    SELECT reference, 'rental', name, vehicle, created_at, status FROM rental_requests
+    SELECT reference, 'rental', name, email, vehicle, created_at, status FROM rental_requests
   `;
   const predicate = kind === "rental" || kind === "contact" ? kind : "";
+  const term = query.toLowerCase();
+  const filter = `WHERE (? = '' OR kind = ?) AND (instr(lower(reference), ?) > 0 OR instr(lower(name), ?) > 0 OR instr(lower(email), ?) > 0 OR instr(lower(topic), ?) > 0)`;
   const count = Number(db.prepare(`
-    SELECT count(*) AS count FROM (${source}) WHERE ? = '' OR kind = ?
-  `).get(predicate, predicate)?.count ?? 0);
+    SELECT count(*) AS count FROM (${source}) ${filter}
+  `).get(predicate, predicate, term, term, term, term)?.count ?? 0);
   const size = 25;
   const pages = Math.max(1, Math.ceil(count / size));
   const current = Math.min(pages, page);
   const entries = db.prepare(`
-    SELECT * FROM (${source}) WHERE ? = '' OR kind = ?
+    SELECT * FROM (${source}) ${filter}
     ORDER BY created_at DESC, reference DESC LIMIT ? OFFSET ?
-  `).all(predicate, predicate, size, (current - 1) * size) as Entry[];
+  `).all(predicate, predicate, term, term, term, term, size, (current - 1) * size) as Entry[];
   return { staff, entries, count, pages, current };
 }
 
@@ -102,20 +105,21 @@ export async function finishContactRequest(reference: string) {
   `).run(staff.id, new Date().toISOString(), reference).changes);
 }
 
-type RentalChange = { kind: "quoted"; amount: number; terms: string } | { kind: "confirmed" | "closed"; note: string };
+type RentalChange = { kind: "quoted"; amount: number; terms: string; provider: string } | { kind: "confirmed" | "closed" | "cancelled"; note: string };
 
 export async function changeRentalRequest(reference: string, change: RentalChange) {
   const staff = await requireStaff();
   return writeTransaction((db) => {
-    const request = db.prepare("SELECT id, status, starts_at, quote_minor FROM rental_requests WHERE reference = ?").get(reference);
+    const request = db.prepare("SELECT id, status, starts_at, quote_minor, rate_on_request FROM rental_requests WHERE reference = ?").get(reference);
     if (!request) return "unavailable";
     const now = new Date().toISOString();
     if (change.kind === "quoted") {
       if (request.status !== "requested") return "unavailable";
+      if (request.rate_on_request && !change.provider) return "provider_required";
       if (String(request.starts_at) < nepalNow()) return "past";
       db.prepare(`
-        UPDATE rental_requests SET status = 'quoted', quote_minor = ?, quote_terms = ? WHERE id = ?
-      `).run(change.amount, change.terms, request.id);
+        UPDATE rental_requests SET status = 'quoted', quote_minor = ?, quote_terms = ?, provider = COALESCE(NULLIF(?, ''), provider) WHERE id = ?
+      `).run(change.amount, change.terms, change.provider, request.id);
     } else if (change.kind === "confirmed") {
       const allowed = db.prepare("SELECT 1 FROM staff_users WHERE id = ? AND disabled_at IS NULL AND can_confirm_bookings = 1").get(staff.id);
       if (!allowed) return "forbidden";
@@ -123,6 +127,11 @@ export async function changeRentalRequest(reference: string, change: RentalChang
       if (String(request.starts_at) < nepalNow()) return "past";
       db.prepare("UPDATE rental_requests SET status = 'confirmed', booking_reference = ? WHERE id = ?")
         .run(`RNB-${randomBytes(8).toString("hex").toUpperCase()}`, request.id);
+    } else if (change.kind === "cancelled") {
+      const allowed = db.prepare("SELECT 1 FROM staff_users WHERE id = ? AND disabled_at IS NULL AND can_manage_bookings = 1").get(staff.id);
+      if (!allowed) return "forbidden";
+      if (request.status !== "confirmed") return "unavailable";
+      db.prepare("UPDATE rental_requests SET status = 'closed' WHERE id = ?").run(request.id);
     } else {
       if (request.status !== "requested" && request.status !== "quoted") return "unavailable";
       db.prepare("UPDATE rental_requests SET status = 'closed' WHERE id = ?").run(request.id);

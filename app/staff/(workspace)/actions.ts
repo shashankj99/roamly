@@ -3,12 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { markStaffEnquiryContacted } from "@/app/_data/staff-enquiries";
-import { clearStaffSession, requireStaff } from "@/app/_data/staff-session";
+import { clearStaffSession, getStaff, requireStaff } from "@/app/_data/staff-session";
 import { normalizeQueueSearch } from "@/app/staff/enquiry-status";
 
 export async function signOutStaff() {
+  const staff = await getStaff();
   await clearStaffSession();
-  redirect("/staff/sign-in");
+  redirect(staff?.isAdmin ? "/admin/sign-in" : "/staff/sign-in");
 }
 
 export async function contactEnquiry(reference: string, returnSearch: string, _previous: string, form: FormData): Promise<string> {

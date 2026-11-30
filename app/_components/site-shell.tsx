@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { ActiveSiteNavigation, SiteNavigation } from "./site-navigation";
+import { getCustomer } from "@/app/_data/customer-account";
 import { agencyContact } from "@/app/_data/site-settings";
 
 function Wordmark() {
@@ -12,6 +13,11 @@ function Wordmark() {
   );
 }
 
+async function CustomerAccountLink() {
+  const customer = await getCustomer();
+  return <Link className="button button-outline" href="/account">{customer ? "Your trips" : "Sign in"}</Link>;
+}
+
 export function SiteHeader() {
   return (
     <header className="site-header">
@@ -20,7 +26,7 @@ export function SiteHeader() {
         <Suspense fallback={<SiteNavigation />}><ActiveSiteNavigation /></Suspense>
         <div className="header-actions">
           <Link className="header-help" href="/contact">Contact</Link>
-          <Link className="button button-outline" href="/demo/bookings">Your trips</Link>
+          <Suspense fallback={<Link className="button button-outline" href="/account">Sign in</Link>}><CustomerAccountLink /></Suspense>
         </div>
       </div>
     </header>
@@ -44,7 +50,7 @@ export function SiteFooter() {
       <div className="shell footer-inner">
         <div className="footer-brand">
           <Wordmark />
-          <p>Explore and book sample travel in Nepal and abroad.</p>
+          <p>Plan travel in Nepal and abroad.</p>
         </div>
         <nav className="footer-links" aria-labelledby="footer-explore">
           <h2 id="footer-explore">Explore</h2>
@@ -56,7 +62,9 @@ export function SiteFooter() {
         </nav>
         <nav className="footer-links" aria-labelledby="footer-support">
           <h2 id="footer-support">Help &amp; support</h2>
-          <Link href="/demo/bookings">Your trips</Link>
+          <Link href="/account">Customer account</Link>
+          <Link href="/staff/sign-in">Agency sign-in</Link>
+          <Link href="/admin/sign-in">Admin sign-in</Link>
           <Link href="/faqs">FAQs</Link>
           <Link href="/contact">Contact us</Link>
           {whatsapp && <a href={whatsapp}>WhatsApp</a>}

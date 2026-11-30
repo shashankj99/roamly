@@ -4,8 +4,6 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { resources, services } from "@/app/_components/site-content";
-import { DemoSearchPage } from "@/app/_components/demo-search-page";
-import { demoServices, type DemoService } from "@/app/_components/demo-search";
 import { HomepageContent } from "@/app/_components/site-campaigns";
 import { getDatabase } from "@/app/_data/database";
 
@@ -16,7 +14,7 @@ function getResource(slug: string) {
 }
 
 export function generateStaticParams() {
-  return Object.keys(resources).map((information) => ({ information }));
+  return Object.keys(resources).filter((slug) => slug !== "flight-services" && slug !== "hotel-services").map((information) => ({ information }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -30,10 +28,8 @@ export default function InformationPage(props: Props) {
   </Suspense>;
 }
 
-async function InformationRoute({ params, searchParams }: Props) {
+async function InformationRoute({ params }: Props) {
   const { information } = await params;
-  const service = (Object.keys(demoServices) as DemoService[]).find((key) => demoServices[key].path === `/${information}`);
-  if (service) return <DemoSearchPage service={service} searchParams={searchParams} />;
   return <main id="main-content" className="shell content-page"><InformationContent information={information} /></main>;
 }
 

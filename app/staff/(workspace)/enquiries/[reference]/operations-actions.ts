@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { SubmissionState } from "@/app/_components/submission-form";
 import { isCalendarDate, todayInNepal } from "@/app/_components/travel-dates";
-import { assignPackageEnquiry, closePackageEnquiry, recordBookingPayment, recordOfflineAcceptance } from "@/app/_data/booking-operations";
+import { assignPackageEnquiry, closePackageEnquiry, recordBookingPayment, recordOfflineAcceptance, updateBookingCommission } from "@/app/_data/booking-operations";
 import { requireStaff } from "@/app/_data/staff-session";
 import { normalizeQueueSearch } from "@/app/staff/enquiry-status";
 
@@ -17,6 +17,7 @@ function refreshBooking(reference: string, returnSearch: string): never {
   revalidatePath("/staff/enquiries");
   revalidatePath("/staff/bookings");
   revalidatePath("/staff/dashboard");
+  revalidatePath("/staff/assignments");
   revalidatePath("/quotes/[token]", "page");
   redirect(`${path}${normalizeQueueSearch(returnSearch)}#booking-operations`);
 }
@@ -26,12 +27,12 @@ export async function changeAssignment(reference: string, returnSearch: string, 
   if (!staff.canManageBookings) return { error: forbidden };
   const assignee = form.get("assignee");
   if (!/^ENQ-[A-F\d]{16}$/.test(reference) || typeof assignee !== "string" || !/^(?:|[1-9]\d{0,14})$/.test(assignee)) {
-    return { error: "Choose an active staff member or leave the request unassigned." };
+    return { error: "Choose an active staff member or agent or leave the request unassigned." };
   }
   let result;
   try { result = await assignPackageEnquiry(reference, assignee ? Number(assignee) : null); } catch { return { error: failure }; }
   if (result === "forbidden") return { error: forbidden };
-  if (result !== "saved") return { error: "The enquiry or selected staff member is no longer available." };
+  if (result !== "saved") return { error: "The enquiry or selected assignee is no longer available." };
   refreshBooking(reference, returnSearch);
 }
 
@@ -93,5 +94,33 @@ export async function logPayment(reference: string, returnSearch: string, _state
   if (result === "over_limit") return { values, error: kind === "payment" ? "The amount exceeds the outstanding balance." : "The refund exceeds the recorded balance received." };
   if (result === "duplicate") return { values, error: "This form already recorded an entry. Reload it to record another." };
   if (result !== "saved") return { values, error: "The booking is no longer eligible for this entry." };
+  refreshBooking(reference, returnSearch);
+}
+
+export async function logCommission(
+  reference: string, returnSearch: string, assignedId: number | null, _state: SubmissionState, form: FormData,
+): Promise<SubmissionState> {
+  const staff = await requireStaff();
+  if (!staff.canManageBookings) return { error: forbidden };
+  if (!/^ENQ-[A-F\d]{16}$/.test(reference)) return { error: "This booking is unavailable." };
+  const note = String(form.get("note") ?? "").trim().slice(0, 1001);
+  const price = String(form.get("amount") ?? "").trim().slice(0, 15);
+  const amount = Math.round(Number(price) * 100);
+  const action = assignedId ? "record" : form.get("outcome");
+  const values = { note, amount: price };
+  if (!note || note.length > 1000) return { values, error: "Enter an approval or settlement reference using up to 1,000 characters." };
+  let change: Parameters<typeof updateBookingCommission>[1];
+  if (action === "record" && assignedId) {
+    if (!/^\d{1,9}(?:\.\d{1,2})?$/.test(price) || amount < 1) return { values, error: "Enter an approved amount with up to two decimal places." };
+    change = { action, amount, agentId: assignedId, note };
+  } else if (action === "paid" || action === "void") {
+    change = { action, note };
+  } else {
+    return { values, error: "Choose the commission outcome." };
+  }
+  let result;
+  try { result = await updateBookingCommission(reference, change); } catch { return { values, error: failure }; }
+  if (result === "forbidden") return { error: forbidden };
+  if (result !== "saved") return { values, error: "The booking or commission changed. Reload it before trying again." };
   refreshBooking(reference, returnSearch);
 }

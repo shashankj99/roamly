@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { bookingReturnPath } from "@/app/_components/direct-search";
 import type { SubmissionState } from "@/app/_components/submission-form";
 import { clearCustomerSession, sendCustomerCode, updateCustomerName, verifyCustomerCode } from "@/app/_data/customer-account";
 import { validContactEmail } from "@/app/_data/site-settings";
@@ -16,7 +17,7 @@ export async function requestCode(_state: SubmissionState, form: FormData): Prom
   if (!validContactEmail(email)) return { values, errors: { email: "Enter a valid email address." }, error: "Check the highlighted field." };
   try {
     const result = await sendCustomerCode(email);
-    if (result === "sent") return { receipt: "Check your email for a sign-in code. It is valid for 10 minutes." };
+    if (result === "sent") return { values, receipt: "Your code is valid for 10 minutes." };
     if (result === "limited") return { values, error: "Please wait before requesting another code." };
   } catch {
     // Return a retryable message without exposing delivery details.
@@ -35,7 +36,7 @@ export async function signInCustomer(_state: SubmissionState, form: FormData): P
   } catch {
     return { values: { email }, error: "Sign-in is temporarily unavailable. Try again shortly." };
   }
-  redirect("/account");
+  redirect(bookingReturnPath(form.get("next")) ?? "/account");
 }
 
 export async function updateProfile(_state: SubmissionState, form: FormData): Promise<SubmissionState> {

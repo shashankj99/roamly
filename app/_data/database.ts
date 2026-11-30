@@ -249,6 +249,131 @@ const migrations = [
     ) STRICT;
     CREATE INDEX demo_allocations_inventory_idx ON demo_allocations (inventory, day);
   `,
+  `
+    ALTER TABLE staff_users ADD COLUMN can_manage_site INTEGER NOT NULL DEFAULT 0 CHECK (can_manage_site IN (0, 1));
+    ALTER TABLE staff_users ADD COLUMN is_agent INTEGER NOT NULL DEFAULT 0 CHECK (is_agent IN (0, 1));
+  `,
+  `
+    CREATE TABLE booking_documents (
+      booking_reference TEXT NOT NULL,
+      kind TEXT NOT NULL CHECK (kind IN ('invoice', 'traveller-document')),
+      contents BLOB NOT NULL CHECK (length(contents) BETWEEN 5 AND 786432),
+      updated_at TEXT NOT NULL,
+      staff_id INTEGER REFERENCES staff_users (id),
+      customer_id INTEGER REFERENCES customer_users (id),
+      CHECK ((kind = 'invoice' AND staff_id IS NOT NULL AND customer_id IS NULL)
+        OR (kind = 'traveller-document' AND staff_id IS NULL AND customer_id IS NOT NULL)),
+      PRIMARY KEY (booking_reference, kind)
+    ) STRICT;
+    CREATE TABLE booking_document_requests (
+      booking_reference TEXT PRIMARY KEY,
+      staff_id INTEGER NOT NULL REFERENCES staff_users (id),
+      requested_at TEXT NOT NULL
+    ) STRICT;
+  `,
+  `
+    CREATE TABLE booking_commissions (
+      enquiry_id INTEGER PRIMARY KEY REFERENCES package_bookings (enquiry_id),
+      agent_id INTEGER NOT NULL REFERENCES staff_users (id),
+      amount_minor INTEGER NOT NULL CHECK (amount_minor BETWEEN 1 AND 99999999999),
+      status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'paid', 'void')),
+      recorded_by INTEGER NOT NULL REFERENCES staff_users (id),
+      recorded_at TEXT NOT NULL,
+      settled_by INTEGER REFERENCES staff_users (id),
+      settled_at TEXT,
+      note TEXT NOT NULL,
+      settlement_note TEXT
+    ) STRICT;
+  `,
+  `
+    ALTER TABLE staff_users ADD COLUMN is_admin INTEGER NOT NULL DEFAULT 0 CHECK (is_admin IN (0, 1));
+    UPDATE rental_offers SET published = 0 WHERE slug IN ('preview-valley-compact', 'preview-himalayan-suv');
+  `,
+  `
+    CREATE TABLE khalti_checkouts (
+      id TEXT PRIMARY KEY,
+      booking_reference TEXT NOT NULL,
+      amount_minor INTEGER NOT NULL CHECK (amount_minor BETWEEN 1000 AND 99999999999),
+      state TEXT NOT NULL CHECK (state IN ('creating', 'open', 'completed', 'closed', 'review')),
+      pidx TEXT UNIQUE,
+      payment_url TEXT,
+      transaction_id TEXT UNIQUE,
+      provider_status TEXT,
+      created_at INTEGER NOT NULL,
+      CHECK ((pidx IS NULL) = (payment_url IS NULL)),
+      CHECK (state != 'completed' OR transaction_id IS NOT NULL)
+    ) STRICT;
+    CREATE UNIQUE INDEX khalti_checkout_active ON khalti_checkouts (booking_reference)
+      WHERE state IN ('creating', 'open', 'completed', 'review');
+    CREATE INDEX khalti_checkout_booking ON khalti_checkouts (booking_reference, created_at DESC);
+  `,
+  `
+    ALTER TABLE rental_offers ADD COLUMN rate_on_request INTEGER NOT NULL DEFAULT 0 CHECK (rate_on_request IN (0, 1));
+    ALTER TABLE rental_requests ADD COLUMN rate_on_request INTEGER NOT NULL DEFAULT 0 CHECK (rate_on_request IN (0, 1));
+  `,
+  `
+    CREATE TABLE site_photos (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      contents BLOB NOT NULL,
+      uploaded_at TEXT NOT NULL
+    ) STRICT;
+  `,
+  `
+    ALTER TABLE khalti_checkouts ADD COLUMN gateway TEXT NOT NULL DEFAULT 'khalti' CHECK (gateway IN ('khalti', 'esewa', 'fonepay'));
+  `,
+  `
+    CREATE TABLE direct_inventory (
+      id INTEGER PRIMARY KEY,
+      service TEXT NOT NULL CHECK (service IN ('flights', 'hotels', 'rentals')),
+      name TEXT NOT NULL,
+      provider TEXT NOT NULL,
+      origin TEXT NOT NULL,
+      destination TEXT NOT NULL,
+      starts_at TEXT NOT NULL,
+      ends_at TEXT NOT NULL CHECK (ends_at > starts_at),
+      variant TEXT NOT NULL,
+      capacity INTEGER NOT NULL CHECK (capacity BETWEEN 1 AND 1000),
+      occupancy INTEGER NOT NULL CHECK (occupancy BETWEEN 1 AND 70),
+      unit_minor INTEGER NOT NULL CHECK (unit_minor BETWEEN 1000 AND 99999999999),
+      terms TEXT NOT NULL,
+      published INTEGER NOT NULL CHECK (published IN (0, 1))
+    ) STRICT;
+    CREATE INDEX direct_inventory_search ON direct_inventory (service, published, starts_at, ends_at);
+    CREATE TABLE direct_bookings (
+      reference TEXT PRIMARY KEY,
+      email TEXT NOT NULL,
+      contact_name TEXT NOT NULL,
+      service TEXT NOT NULL,
+      title TEXT NOT NULL,
+      summary TEXT NOT NULL,
+      starts_at TEXT NOT NULL,
+      ends_at TEXT NOT NULL,
+      travellers INTEGER NOT NULL CHECK (travellers > 0),
+      total_minor INTEGER NOT NULL CHECK (total_minor BETWEEN 1000 AND 99999999999),
+      status TEXT NOT NULL CHECK (status IN ('confirmed', 'cancelled')),
+      created_at TEXT NOT NULL,
+      terms TEXT NOT NULL,
+      submission_id TEXT NOT NULL UNIQUE,
+      cancelled_by INTEGER REFERENCES staff_users (id),
+      cancelled_at TEXT
+    ) STRICT;
+    CREATE INDEX direct_bookings_customer ON direct_bookings (email, starts_at);
+    CREATE TABLE direct_allocations (
+      booking_reference TEXT NOT NULL REFERENCES direct_bookings (reference),
+      inventory_id INTEGER NOT NULL REFERENCES direct_inventory (id),
+      starts_at TEXT NOT NULL,
+      ends_at TEXT NOT NULL,
+      units INTEGER NOT NULL CHECK (units > 0),
+      PRIMARY KEY (booking_reference, inventory_id)
+    ) STRICT;
+    CREATE INDEX direct_allocations_inventory ON direct_allocations (inventory_id, starts_at, ends_at);
+  `,
+  `
+    ALTER TABLE direct_inventory ADD COLUMN starter_key TEXT;
+    CREATE UNIQUE INDEX direct_inventory_starter_key ON direct_inventory (starter_key);
+    ALTER TABLE direct_bookings ADD COLUMN is_sample INTEGER NOT NULL DEFAULT 0 CHECK (is_sample IN (0, 1));
+  `,
 ];
 
 let database: DatabaseSync | undefined;
@@ -256,17 +381,18 @@ let database: DatabaseSync | undefined;
 export function getDatabase() {
   if (database) return database;
 
-  const path = resolve(process.env.ROAMLY_DB_PATH || ".data/roamly.sqlite");
+  const path = resolve(/* turbopackIgnore: true */ process.env.ROAMLY_DB_PATH || ".data/roamly.sqlite");
   const publicPath = resolve("public");
   if (path === publicPath || path.startsWith(publicPath + sep)) {
     throw new Error("The Roamly database must be outside the public directory.");
   }
 
   mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
-  closeSync(openSync(path, "a", 0o600));
+  closeSync(openSync(/* turbopackIgnore: true */ path, "a", 0o600));
 
   const connection = new DatabaseSync(path, { timeout: 1000, enableForeignKeyConstraints: true });
   try {
+    connection.exec("PRAGMA secure_delete = ON");
     migrate(connection);
     database = connection;
     return connection;

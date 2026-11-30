@@ -13,8 +13,8 @@ function canManage(db: DatabaseSync, staffId: number) {
 export async function readBookingAssignees() {
   const staff = await requireStaff();
   if (!staff.canManageBookings) return [];
-  return getDatabase().prepare("SELECT id, name FROM staff_users WHERE disabled_at IS NULL ORDER BY name, id")
-    .all() as { id: number; name: string }[];
+  return getDatabase().prepare("SELECT id, name, is_agent FROM staff_users WHERE disabled_at IS NULL ORDER BY name, id")
+    .all() as { id: number; name: string; is_agent: number }[];
 }
 
 export async function assignPackageEnquiry(reference: string, assignedId: number | null) {
@@ -121,5 +121,48 @@ export async function recordBookingPayment(reference: string, entry: {
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     `).run(booking.id, entry.id, entry.kind, entry.amount, entry.method, entry.date, staff.id, new Date().toISOString());
     return "saved";
+  });
+}
+
+type Commission = {
+  agent_name: string; amount_minor: number; status: "pending" | "paid" | "void"; note: string; settlement_note: string | null;
+};
+
+export async function readBookingCommission(enquiryId: number) {
+  const staff = await requireStaff();
+  if (!staff.canManageBookings) return null;
+  return getDatabase().prepare(`
+    SELECT c.amount_minor, c.status, c.note, c.settlement_note, a.name AS agent_name
+    FROM booking_commissions c JOIN staff_users a ON a.id = c.agent_id WHERE c.enquiry_id = ?
+  `).get(enquiryId) as Commission | undefined;
+}
+
+export async function updateBookingCommission(reference: string, change:
+  { action: "record"; amount: number; agentId: number; note: string } | { action: "paid" | "void"; note: string },
+) {
+  const staff = await requireStaff();
+  return writeTransaction((db) => {
+    if (!canManage(db, staff.id)) return "forbidden";
+    const booking = db.prepare(`
+      SELECT e.id, e.status, e.assigned_staff_id
+      FROM package_bookings b JOIN package_enquiries e ON e.id = b.enquiry_id WHERE e.reference = ?
+    `).get(reference);
+    if (!booking) return "unavailable";
+    const now = new Date().toISOString();
+    if (change.action === "record") {
+      if (booking.status !== "confirmed" || booking.assigned_staff_id !== change.agentId || !db.prepare(
+        "SELECT 1 FROM staff_users WHERE id = ? AND disabled_at IS NULL AND is_agent = 1",
+      ).get(change.agentId)) return "unavailable";
+      const saved = db.prepare(`
+        INSERT INTO booking_commissions (enquiry_id, agent_id, amount_minor, recorded_by, recorded_at, note)
+        VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (enquiry_id) DO NOTHING
+      `).run(booking.id, change.agentId, change.amount, staff.id, now, change.note);
+      return saved.changes ? "saved" : "unavailable";
+    }
+    const saved = db.prepare(`
+      UPDATE booking_commissions SET status = ?, settlement_note = ?, settled_by = ?, settled_at = ?
+      WHERE enquiry_id = ? AND status = 'pending'
+    `).run(change.action, change.note, staff.id, now, booking.id);
+    return saved.changes ? "saved" : "unavailable";
   });
 }

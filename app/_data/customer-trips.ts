@@ -2,6 +2,7 @@ import "server-only";
 
 import type { QuoteCurrency } from "@/app/_components/quote-terms";
 import { getCustomer } from "./customer-account";
+import type { DirectBooking } from "./direct-booking";
 import { getDatabase } from "./database";
 
 type PackageTrip = {
@@ -43,7 +44,8 @@ export async function readCustomerTrips() {
     JOIN package_enquiries AS e ON e.id = p.enquiry_id JOIN package_quotes AS q ON q.enquiry_id = p.enquiry_id
     WHERE lower(e.contact_email) = ? ORDER BY p.occurred_on DESC, p.id DESC
   `).all(customer.email) as (Payment & { bookingReference: string; currency: QuoteCurrency })[];
-  return { customer, packages, rentals, payments };
+  const direct = db.prepare("SELECT * FROM direct_bookings WHERE email = ? ORDER BY starts_at, reference").all(customer.email) as DirectBooking[];
+  return { customer, packages, rentals, direct, payments };
 }
 
 export async function readCustomerVoucher(reference: string) {
@@ -58,6 +60,10 @@ export async function readCustomerVoucher(reference: string) {
   `).get(reference, customer.email);
   if (trip) {
     return `Roamly package voucher\nBooking reference: ${reference}\n${trip.package_title}\nDeparture: ${trip.departure}\nReturn: ${trip.return_date}\nTravellers: ${trip.traveller_count}\n\nInclusions\n${trip.inclusions}\n\nTerms\n${trip.terms}\n`;
+  }
+  if (reference.startsWith("DIR-")) {
+    const record = db.prepare("SELECT * FROM direct_bookings WHERE reference = ? AND status = 'confirmed' AND email = ?").get(reference, customer.email) as DirectBooking | undefined;
+    return record ? `${record.is_sample ? "Roamly sample reservation" : "Roamly reservation confirmation"}\nBooking reference: ${reference}\n${record.title}\n${record.summary}\nFrom: ${record.starts_at}\nTo: ${record.ends_at}\nLead traveller: ${record.contact_name}\n\nTerms\n${record.terms}\n` : null;
   }
   const rental = db.prepare(`
     SELECT provider, vehicle, pickup, dropoff, starts_at, ends_at, quote_terms

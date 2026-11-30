@@ -12,7 +12,8 @@ export type SubmissionState = {
 type Field = {
   name: string;
   label: string;
-  kind?: "email" | "textarea" | "datetime-local" | "date" | "checkbox";
+  kind?: "file" | "email" | "textarea" | "datetime-local" | "date" | "checkbox";
+  accept?: string;
   required?: boolean;
   limit?: number;
   min?: string;
@@ -83,6 +84,8 @@ function SubmissionField({ field, id, state }: { field: Field; id: string; state
         </div>
       ) : field.kind === "textarea" ? (
         <textarea {...attributes} rows={4} maxLength={field.limit} defaultValue={value} />
+      ) : field.kind === "file" ? (
+        <input {...attributes} type="file" accept={field.accept} />
       ) : (
         <input {...attributes} type={field.kind ?? "text"} min={field.min} max={field.max} maxLength={field.limit} defaultValue={value}
           inputMode={field.inputMode} autoComplete={field.autoComplete ?? (field.name === "name" || field.kind === "email" ? field.name : undefined)} />

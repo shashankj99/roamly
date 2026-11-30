@@ -21,8 +21,9 @@ export default function RequestsPage({ searchParams }: Props) {
 async function Requests({ searchParams }: Pick<Props, "searchParams">) {
   const filters = await searchParams;
   const kind = filters.kind === "rental" || filters.kind === "contact" ? filters.kind : "";
-  const { page } = readQueueFilters(filters);
-  const { staff, entries, count, pages, current } = await readStaffRequests(kind, page);
+  const { page, query } = readQueueFilters(filters);
+  const { staff, entries, count, pages, current } = await readStaffRequests(kind, page, query);
+  const pageLink = (page: number) => `/staff/requests?${new URLSearchParams({ kind, q: query, page: String(page) })}`;
   return (
     <>
       <header className="staff-page-heading"><h1>Service and rental requests</h1><StaffAccount name={staff.name} /></header>
@@ -32,6 +33,11 @@ async function Requests({ searchParams }: Pick<Props, "searchParams">) {
           <Link className="button button-outline" href="/staff/requests?kind=contact" aria-current={kind === "contact" ? "page" : undefined}>Services</Link>
           <Link className="button button-outline" href="/staff/requests?kind=rental" aria-current={kind === "rental" ? "page" : undefined}>Rentals</Link>
         </nav>
+        <form action="/staff/requests" className="staff-filters" role="search" key={`${kind}:${query}`}>
+          {kind && <input type="hidden" name="kind" value={kind} />}
+          <label className="search-field">Search requests<input name="q" type="search" maxLength={100} defaultValue={query} placeholder="Reference, traveller or email" /></label>
+          <button type="submit" className="button button-primary">Search</button>
+        </form>
         <div className="staff-table-heading"><h2>{count} {count === 1 ? "request" : "requests"}</h2><p>Newest first · Nepal time</p></div>
         {entries.length ? (
           <table className="staff-table">
@@ -46,11 +52,11 @@ async function Requests({ searchParams }: Pick<Props, "searchParams">) {
               </tr>
             ))}</tbody>
           </table>
-        ) : <p className="staff-empty">Requests from the website will appear here.</p>}
+        ) : <p className="staff-empty">{query ? "No requests match this search." : "Requests from the website will appear here."}</p>}
         {pages > 1 && <nav className="staff-pagination" aria-label="Request pages">
-          {current > 1 && <Link href={`/staff/requests?kind=${kind}&page=${current - 1}`}>Previous</Link>}
+          {current > 1 && <Link href={pageLink(current - 1)}>Previous</Link>}
           <span>Page {current} of {pages}</span>
-          {current < pages && <Link href={`/staff/requests?kind=${kind}&page=${current + 1}`}>Next</Link>}
+          {current < pages && <Link href={pageLink(current + 1)}>Next</Link>}
         </nav>}
       </section>
     </>

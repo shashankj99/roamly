@@ -361,8 +361,7 @@ h1, h2, h3, .wordmark {
 .button-danger:hover { background: #a3291f; }
 
 .account-heading { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 12px; }
-.account-layout, .account-sign-in { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; align-items: start; }
-.account-sign-in { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.account-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 .account-trips { margin-bottom: 24px; }
 .account-trips h2 { font-size: 1.35rem; margin-bottom: 12px; }
 .account-trips ul { display: grid; gap: 12px; }
@@ -370,9 +369,27 @@ h1, h2, h3, .wordmark {
 .account-payments { display: grid; gap: 8px; margin-top: 10px; }
 .account-payments li { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 @media (max-width: 730px) {
-  .account-layout, .account-sign-in { grid-template-columns: minmax(0, 1fr); }
+  .account-layout { grid-template-columns: minmax(0, 1fr); }
 }
 
 .package-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
 .package-gallery img { display: block; width: 100%; height: auto; aspect-ratio: 1.5; object-fit: cover; border-radius: 12px; }
 @media (max-width: 520px) { .package-gallery { grid-template-columns: minmax(0, 1fr); } }
+
+/* Native date controls have an intrinsic minimum size in iOS WebKit. */
+:where(.search-field, .enquiry-fields > *, .staff-quote-fields > *) { min-inline-size: 0; }
+
+input:is([type="date"], [type="datetime-local"], [type="time"]) {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-height: 46px;
+  font-size: max(16px, 1rem);
+}
+
+input:is([type="date"], [type="datetime-local"], [type="time"])::-webkit-date-and-time-value {
+  min-inline-size: 0;
+  text-align: start;
+}

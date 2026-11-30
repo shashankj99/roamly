@@ -5,7 +5,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isCalendarDate, todayInNepal } from "@/app/_components/travel-dates";
 import { quoteCurrencies, type QuoteFields, type QuoteFormState } from "@/app/_components/quote-terms";
-import { markPackageQuoteShared, saveStaffPackageQuote } from "@/app/_data/package-quotes";
+import { markPackageQuoteShared, readQuoteEmailDetails, saveStaffPackageQuote } from "@/app/_data/package-quotes";
+import { sendAgencyMail } from "@/app/_data/mailer";
+import { agencySiteOrigin } from "@/app/_data/site-settings";
+import type { SubmissionState } from "@/app/_components/submission-form";
 import { requireStaff } from "@/app/_data/staff-session";
 import { normalizeQueueSearch } from "@/app/staff/enquiry-status";
 
@@ -87,7 +90,6 @@ export async function saveQuote(
 export async function recordQuoteShared(
   reference: string,
   returnSearch: string,
-  _previous: string,
 ): Promise<string> {
   await requireStaff();
   if (!/^ENQ-[A-F\d]{16}$/.test(reference)) return "This enquiry is unavailable.";
@@ -101,4 +103,29 @@ export async function recordQuoteShared(
   if (!shared) return "This quote is expired, already recorded as sent, or linked to an enquiry that has changed.";
 
   refreshEnquiry(reference, returnSearch, "activity");
+}
+
+
+export async function emailTravellerUpdate(
+  reference: string, purpose: "quote" | "confirmation",
+): Promise<SubmissionState> {
+  await requireStaff();
+  if (!/^ENQ-[A-F\d]{16}$/.test(reference) || (purpose !== "quote" && purpose !== "confirmation")) return { error: "This enquiry is unavailable." };
+  const origin = agencySiteOrigin();
+  if (!origin) return { error: "Set the agency website address before emailing booking links." };
+  try {
+    const recipient = await readQuoteEmailDetails(reference, purpose);
+    if (!recipient) return { error: "The enquiry has changed. Reload the page to see its current status." };
+    const subject = purpose === "quote" ? `Your Roamly quotation ${recipient.quoteReference}` : `Roamly booking confirmed ${recipient.bookingReference}`;
+    const message = purpose === "quote"
+      ? `Your quotation for ${recipient.title} is ready. Review the dates, price and terms, then respond at ${origin}/quotes/${recipient.token}.`
+      : `Your booking for ${recipient.title} is confirmed. Your booking reference is ${recipient.bookingReference}. Sign in with this email address at ${origin}/account to see your booking and voucher.`;
+    if (!await sendAgencyMail(recipient.email, subject, message)) return { error: "The email could not be sent. Check the agency’s Gmail settings and try again." };
+    if (purpose === "quote") await markPackageQuoteShared(reference, "email");
+    revalidatePath(`/staff/enquiries/${reference}`);
+    revalidatePath("/staff/enquiries");
+    return { receipt: purpose === "quote" ? "Quotation emailed to the traveller." : "Booking confirmation emailed to the traveller." };
+  } catch {
+    return { error: "The email update could not be completed. Check the enquiry status before retrying." };
+  }
 }

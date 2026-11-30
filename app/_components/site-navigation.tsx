@@ -16,7 +16,7 @@ export function SiteNavigation({ pathname }: { pathname?: string }) {
     <nav aria-label="Main navigation" className="site-nav">
       {destinations.map(({ href, label }) => {
         const current = pathname === href;
-        const active = current || pathname?.startsWith(href + "/") || (href === "/packages" && pathname === "/demo/packages");
+        const active = current || pathname?.startsWith(href + "/");
         return <Link key={href} href={href} aria-current={current ? "page" : undefined} data-active={active || undefined}>{label}</Link>;
       })}
     </nav>

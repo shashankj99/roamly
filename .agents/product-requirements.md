@@ -8,7 +8,8 @@ This is the current product scope based on the client brief and the added vehicl
 - Include Homepage, About Us, Travel Packages, Domestic Travel, International Travel, Visa Services, Flight Services, Hotel Services, Travel Insurance, Custom Travel Planning, Vehicle Rentals, Contact Us, FAQs, Blogs / Travel Guides, Testimonials, Privacy Policy, Terms & Conditions, and Cancellation & Refund Policy.
 - On the homepage, include destination or package search, featured packages, popular destinations, promotions and special deals, managed banners, testimonials, a quick enquiry form, WhatsApp contact, newsletter signup, and relevant calls to action.
 - For each package, show title, destination, gallery, description, duration, price, departure date, availability, itinerary, accommodation, inclusions, exclusions, terms, and a booking or enquiry action.
-- Let customers request quotes, select a package and travel dates, specify traveller count, enter passenger details and upload documents where applicable, receive confirmation and updates, and contact the agency by WhatsApp or email.
+- Let customers request package quotes, select travel dates, specify traveller count, enter passenger details and upload documents where applicable, receive confirmation and updates, and contact the agency by WhatsApp or email.
+- For flights, hotels, and vehicle rentals, customers search real availability, choose an option, and reserve directly online. The agency can publish seats, rooms, and vehicles it has verified and is authorized to sell. Payment sandbox activity stays separate from actual settlement.
 
 ## Customer account
 
