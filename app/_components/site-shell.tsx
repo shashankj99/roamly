@@ -20,7 +20,7 @@ export function SiteHeader() {
         <Suspense fallback={<SiteNavigation />}><ActiveSiteNavigation /></Suspense>
         <div className="header-actions">
           <Link className="header-help" href="/contact">Contact</Link>
-          <Link className="button button-outline" href="/account">Your trips</Link>
+          <Link className="button button-outline" href="/demo/bookings">Your trips</Link>
         </div>
       </div>
     </header>
@@ -44,7 +44,7 @@ export function SiteFooter() {
       <div className="shell footer-inner">
         <div className="footer-brand">
           <Wordmark />
-          <p>Trips in Nepal and abroad, with help from the Roamly travel team.</p>
+          <p>Explore and book sample travel in Nepal and abroad.</p>
         </div>
         <nav className="footer-links" aria-labelledby="footer-explore">
           <h2 id="footer-explore">Explore</h2>
@@ -56,7 +56,7 @@ export function SiteFooter() {
         </nav>
         <nav className="footer-links" aria-labelledby="footer-support">
           <h2 id="footer-support">Help &amp; support</h2>
-          <Link href="/account">Your trips</Link>
+          <Link href="/demo/bookings">Your trips</Link>
           <Link href="/faqs">FAQs</Link>
           <Link href="/contact">Contact us</Link>
           {whatsapp && <a href={whatsapp}>WhatsApp</a>}

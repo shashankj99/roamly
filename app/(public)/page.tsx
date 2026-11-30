@@ -54,7 +54,7 @@ export default function Home() {
                 <h3>{service.title}</h3><p>{service.intro}</p><span aria-hidden="true">↗</span>
               </Link></li>
             ))}
-            <li><Link href="/vehicle-rentals"><h3>Vehicle rentals</h3><p>Compare vehicle offers by pickup and return location.</p><span aria-hidden="true">↗</span></Link></li>
+            <li><Link href="/vehicle-rentals"><h3>Vehicle rentals</h3><p>Compare vehicles by pickup, return and passenger count.</p><span aria-hidden="true">↗</span></Link></li>
           </ul>
         </section>
         <HomepageContent kind="testimonial" />

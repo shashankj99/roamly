@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { resources, services } from "@/app/_components/site-content";
+import { DemoSearchPage } from "@/app/_components/demo-search-page";
+import { demoServices, type DemoService } from "@/app/_components/demo-search";
 import { HomepageContent } from "@/app/_components/site-campaigns";
 import { getDatabase } from "@/app/_data/database";
 
@@ -22,18 +24,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return page ? { title: page.title, description: page.intro } : {};
 }
 
-export default function InformationPage({ params }: Props) {
-  return (
-    <main id="main-content" className="shell content-page">
-      <Suspense fallback={<p role="status">Loading page…</p>}>
-        <InformationContent params={params} />
-      </Suspense>
-    </main>
-  );
+export default function InformationPage(props: Props) {
+  return <Suspense fallback={<main id="main-content" className="shell content-page"><p role="status">Loading page…</p></main>}>
+    <InformationRoute {...props} />
+  </Suspense>;
 }
 
-async function InformationContent({ params }: Pick<Props, "params">) {
+async function InformationRoute({ params, searchParams }: Props) {
   const { information } = await params;
+  const service = (Object.keys(demoServices) as DemoService[]).find((key) => demoServices[key].path === `/${information}`);
+  if (service) return <DemoSearchPage service={service} searchParams={searchParams} />;
+  return <main id="main-content" className="shell content-page"><InformationContent information={information} /></main>;
+}
+
+function InformationContent({ information }: { information: string }) {
   const page = getResource(information);
   if (!page) notFound();
   const policy = information === "privacy-policy" || information === "terms-and-conditions" || information === "cancellation-and-refund-policy";
@@ -62,10 +66,10 @@ async function InformationContent({ params }: Pick<Props, "params">) {
           ))}
         </div>
       )}
-      <div className="resource-actions">
+      {!page.category && <div className="resource-actions">
         <Link className="button button-primary" href={contact}>{service ? "Ask about this service" : "Contact the travel team"}</Link>
         {information === "travel-guides" && <Link className="button button-outline" href="/packages">Browse trips</Link>}
-      </div>
+      </div>}
     </>
   );
 }
@@ -91,7 +95,7 @@ function ServiceLinks() {
       {services.map(({ slug, title, intro }) => (
         <li key={slug}><Link href={`/${slug}`}><h2>{title}</h2><p>{intro}</p></Link></li>
       ))}
-      <li><Link href="/vehicle-rentals"><h2>Vehicle rentals</h2><p>Find vehicles by pickup and return location and request availability.</p></Link></li>
+      <li><Link href="/vehicle-rentals"><h2>Vehicle rentals</h2><p>Compare vehicles by pickup, return and passenger count.</p></Link></li>
     </ul>
   );
 }

@@ -5,8 +5,6 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { regions, tripPrice, trips } from "@/app/_components/trips";
-import { quoteDate } from "@/app/_components/quote-terms";
-import { todayInNepal } from "@/app/_components/travel-dates";
 import { getCatalogueTrip } from "@/app/_data/package-catalogue";
 
 export async function generateMetadata({ params }: PageProps<"/packages/[slug]">): Promise<Metadata> {
@@ -68,11 +66,11 @@ async function TripDetail({ params, searchParams }: PageProps<"/packages/[slug]"
           <dl>
             <div><dt>Duration</dt><dd>{trip.days} days</dd></div>
             <div><dt>Indicative price</dt><dd>{tripPrice(trip.price)} / person</dd></div>
-            <div><dt>Departures</dt><dd>{trip.nextDeparture && trip.nextDeparture >= todayInNepal() ? quoteDate(trip.nextDeparture) : "Dates to be confirmed"}</dd></div>
+            <div><dt>Departures</dt><dd>Choose your date</dd></div>
           </dl>
-          <p>Availability and final pricing are checked by the travel team.</p>
+          <p>Choose a departure and group size to see your demo booking total.</p>
           <div className="trip-facts-actions">
-            <Link className="button button-primary" href={`/packages/${trip.slug}/enquire`}>Enquire about this trip</Link>
+            <Link className="button button-primary" href={`/demo/packages?offer=${encodeURIComponent(trip.slug)}`}>Book this trip</Link>
             <a className="text-link" href="#itinerary">View itinerary</a>
           </div>
         </aside>
@@ -97,7 +95,7 @@ async function TripDetail({ params, searchParams }: PageProps<"/packages/[slug]"
             <section><h2>Included</h2><ul>{trip.inclusions.map((item) => <li key={item}>{item}</li>)}</ul></section>
             <section><h2>Excluded</h2><ul>{trip.exclusions.map((item) => <li key={item}>{item}</li>)}</ul></section>
           </div>
-          <section><h2>Booking terms</h2><p>{trip.terms ?? "The travel team checks departure availability and shares the final price, inclusions and booking terms in your quotation."}</p><Link className="text-link" href="/cancellation-and-refund-policy">Cancellation and refund information</Link></section>
+          <section><h2>Booking terms</h2><p>{trip.terms ?? "This itinerary can be reserved using simulated availability and payment."}</p><Link className="text-link" href="/cancellation-and-refund-policy">Cancellation and refund information</Link></section>
         </div>
       </div>
     </>

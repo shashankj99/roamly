@@ -1,6 +1,6 @@
 # Roamly
 
-Roamly is a travel agency website and operations portal. The public site includes package discovery, itineraries, and package enquiries.
+Roamly is a travel booking demo and operations portal. The public demo supports self-service search, checkout and confirmation.
 
 ## Local development
 
@@ -12,6 +12,12 @@ npm run dev
 ```
 
 Open [Roamly in your browser](http://localhost:3000). Use `npm run dev -- --webpack` if the development environment prevents Turbopack’s CSS worker from starting.
+
+## Customer booking demo
+
+The public Flights, Hotels, Vehicle rentals, Packages and Services pages use local sample inventory. Open a service, search dates and group size, select a result, then confirm with the prefilled sample contact details. **Your trips** reopens confirmations from the same browser for 30 days. Demo availability and confirmations are stored in SQLite. Checkout simulates payment and sends no emails, charges or requests to suppliers.
+
+The sample visa flow demonstrates reserving an appointment. Travel cover demonstrates plan selection. Neither creates an application or an insurance policy. The existing staff workspace tracks agency records separately from demo bookings.
 
 ## SQLite
 

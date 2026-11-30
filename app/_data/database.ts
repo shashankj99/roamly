@@ -218,6 +218,37 @@ const migrations = [
       body TEXT NOT NULL
     ) STRICT;
   `,
+  `
+    CREATE TABLE demo_bookings (
+      id INTEGER PRIMARY KEY,
+      submission_id TEXT NOT NULL UNIQUE,
+      receipt TEXT NOT NULL UNIQUE,
+      reference TEXT NOT NULL UNIQUE,
+      browser_hash TEXT NOT NULL,
+      service TEXT NOT NULL,
+      offer_id TEXT NOT NULL,
+      selection TEXT NOT NULL,
+      title TEXT NOT NULL,
+      provider TEXT NOT NULL,
+      route TEXT NOT NULL,
+      schedule TEXT NOT NULL,
+      details TEXT NOT NULL,
+      total_minor INTEGER NOT NULL CHECK (total_minor > 0),
+      currency TEXT NOT NULL CHECK (currency IN ('NPR', 'USD')),
+      contact_name TEXT NOT NULL,
+      contact_email TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    ) STRICT;
+    CREATE INDEX demo_bookings_browser_idx ON demo_bookings (browser_hash, id DESC);
+    CREATE TABLE demo_allocations (
+      booking_id INTEGER NOT NULL REFERENCES demo_bookings (id) ON DELETE CASCADE,
+      inventory TEXT NOT NULL,
+      day TEXT NOT NULL,
+      units INTEGER NOT NULL CHECK (units > 0),
+      PRIMARY KEY (booking_id, inventory, day)
+    ) STRICT;
+    CREATE INDEX demo_allocations_inventory_idx ON demo_allocations (inventory, day);
+  `,
 ];
 
 let database: DatabaseSync | undefined;

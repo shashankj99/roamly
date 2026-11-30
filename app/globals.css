@@ -351,17 +351,11 @@ h1, h2, h3, .wordmark {
   .resource-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
-.rental-results { display: grid; gap: 12px; }
-.rental-result { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .45fr) auto; align-items: center; gap: 16px; }
 .rental-facts { display: grid; gap: 8px; margin-block: 16px; }
 .rental-facts dt { color: var(--muted); }
 .rental-facts dd { font-weight: 700; }
 .preserve-lines { white-space: pre-wrap; overflow-wrap: anywhere; }
 .resource-card > .submission-form { margin-top: 16px; }
-@media (max-width: 620px) {
-  .rental-result { grid-template-columns: minmax(0, 1fr); }
-  .rental-result .button { justify-self: start; }
-}
 
 .button-danger { background: #c8372c; color: white; }
 .button-danger:hover { background: #a3291f; }

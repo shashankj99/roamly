@@ -18,32 +18,32 @@ export const contactTopics = {
 export type ContactTopic = keyof typeof contactTopics;
 
 export const services = [
-  { slug: "visa-services", title: contactTopics.visa, topic: "visa", intro: "Discuss travel dates, your destination and the documents you may need." },
-  { slug: "flight-services", title: contactTopics.flights, topic: "flights", intro: "Request flight options around your route, dates and baggage needs." },
-  { slug: "hotel-services", title: contactTopics.hotels, topic: "hotels", intro: "Find accommodation that fits your itinerary, group and budget." },
-  { slug: "travel-insurance", title: contactTopics.insurance, topic: "insurance", intro: "Ask about cover for your destination and planned activities." },
-  { slug: "custom-travel-planning", title: contactTopics.custom, topic: "custom", intro: "Work with the travel team to shape a trip around your group." },
+  { slug: "visa-services", title: contactTopics.visa, topic: "visa", intro: "Browse sample visa appointments by destination." },
+  { slug: "flight-services", title: contactTopics.flights, topic: "flights", intro: "Compare flight times and fares by route and cabin." },
+  { slug: "hotel-services", title: contactTopics.hotels, topic: "hotels", intro: "Search stays by destination, dates and group size." },
+  { slug: "travel-insurance", title: contactTopics.insurance, topic: "insurance", intro: "Compare sample travel cover plans for your trip." },
+  { slug: "custom-travel-planning", title: contactTopics.custom, topic: "custom", intro: "Build a sample itinerary around your destination and travel style." },
 ] as const;
 
 export const resources: Record<string, Resource> = {
   "about": {
     title: "About Roamly",
     intro: "Roamly helps travellers plan trips in Nepal and abroad, from choosing an itinerary to coordinating the details with the travel team.",
-    sections: [{ heading: "How planning works", text: "Browse the packages for ideas or send a request with your dates and group size. The travel team checks availability, prepares a quote and confirms the arrangements after you review the terms." }],
+    sections: [{ heading: "How planning works", text: "Browse the packages for ideas, or choose a service to compare sample options for your dates. You can complete a simulated booking directly on Roamly." }],
   },
   "services": {
     title: "Travel services",
-    intro: "Get help with a single part of your trip or plan the whole itinerary with the travel team.",
+    intro: "Search and book sample travel services through Roamly.",
     category: true,
   },
   "faqs": {
     title: "Frequently asked questions",
     intro: "Find out how enquiries, quotations and bookings work.",
     sections: [
-      { heading: "How do I start a booking?", text: "Open a package and send an enquiry. If you are still deciding, use the contact form to tell the team what you are looking for." },
-      { heading: "Can I enquire with flexible dates?", text: "Yes. Leave the preferred departure blank, or describe your flexibility in the message." },
-      { heading: "When is my booking confirmed?", text: "The travel team confirms the booking after you respond to the quote and the team verifies availability. Your quote link shows the booking reference once it is confirmed." },
-      { heading: "How can I request a rental?", text: "Search by pickup and return details, then request an offer. The travel team checks the vehicle and rate with the provider." },
+      { heading: "How do I start a booking?", text: "Choose a service, search for your dates, and select an available option. You can review the total before confirming your demo booking." },
+      { heading: "Can I change my search dates?", text: "Yes. Update your dates in the search panel to see the options for that period." },
+      { heading: "When is my booking confirmed?", text: "Your demo booking is confirmed after checkout. You’ll see a booking reference and can reopen it from Your trips in the same browser." },
+      { heading: "How can I book a rental?", text: "Search by pickup and return details, choose a vehicle, and review the total before confirming your demo booking." },
     ],
   },
   "travel-guides": {

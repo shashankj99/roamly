@@ -200,12 +200,7 @@
 .empty-state h3 { font-size: clamp(1.22rem, 2.4vw, 1.5rem); }
 .empty-state p { max-width: 60ch; }
 .empty-state .button { margin-top: 6px; }
-.public-site .rental-search { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; }
 .search-hint { margin-top: 8px; color: var(--muted); font-size: 0.875rem; }
-.rental-result h3 { margin-block: 6px; font-size: 1.28rem; }
-.rental-result .trip-meta { color: var(--brand-active); }
-.rental-result-rate strong { color: var(--ink); font-size: 1.2rem; font-variant-numeric: tabular-nums; }
-.rental-result-rate p { font-size: 0.875rem; }
 
 .trip-detail .detail-grid { gap: 28px 32px; }
 .trip-detail .detail-image { grid-column: 1; height: clamp(220px, 34vw, 425px); }
@@ -236,11 +231,6 @@
 .photo-credits ul { display: grid; gap: 5px; padding-bottom: 16px; }
 .photo-credits a { text-decoration: underline; text-underline-offset: 2px; }
 
-@media (max-width: 1050px) {
-  .public-site .rental-search { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .rental-search .search-submit { grid-column: 1 / -1; }
-}
-
 @media (max-width: 820px) {
   .header-inner { grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding-top: 8px; }
   .site-nav { grid-row: 2; grid-column: 1 / -1; justify-content: space-between; }
@@ -267,7 +257,7 @@
   .site-nav a { font-size: 0.82rem; padding-inline: 4px; }
   .home-hero-copy { padding-block: 38px 88px; }
   .home-hero-figure figcaption { right: 16px; bottom: 57px; }
-  .public-site .trip-search:not(.rental-search) { grid-template-columns: minmax(0, 1fr); }
+  .public-site .trip-search { grid-template-columns: minmax(0, 1fr); }
   .home-shortcuts { column-gap: 16px; }
   .home-shortcuts a { font-size: 0.875rem; }
   .featured { padding-block: 20px 36px; }
@@ -280,10 +270,167 @@
   .footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; padding-top: 24px; }
 }
 
-@media (max-width: 470px) {
-  .public-site .rental-search { grid-template-columns: minmax(0, 1fr); }
-}
-
 @media (min-width: 851px) {
   .trip-detail .trip-facts { position: sticky; top: 24px; }
+}
+
+.demo-heading {
+  background: linear-gradient(90deg, var(--forest) 27%, rgb(16 47 38 / 91%) 53%, rgb(16 47 38 / 48%)),
+    url("/travel/hero.webp") center 43% / cover var(--forest);
+}
+.demo-hotels .demo-heading, .demo-custom .demo-heading {
+  background-image: linear-gradient(90deg, var(--forest) 25%, rgb(16 47 38 / 88%) 58%, rgb(16 47 38 / 53%)), url("/travel/pokhara.webp");
+}
+.demo-heading .demo-mode-label {
+  margin: 0 0 10px;
+  color: #b9e4cf;
+  font-size: .83rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+.demo-search-panel {
+  padding: clamp(14px, 2vw, 24px);
+  border: 1px solid #d3e0d8;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 10px 32px -14px rgb(15 40 30 / 30%);
+}
+
+.demo-trip-type {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 14px;
+}
+.demo-trip-type label {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+.demo-trip-type label:has(:checked) { border-color: var(--brand); background: var(--brand-tint); color: var(--brand-active); }
+.demo-trip-type input { accent-color: var(--brand-hover); }
+.demo-search-panel:has([value="oneway"]:checked) .demo-return { display: none; }
+
+.demo-search-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+.demo-search-fields > .search-field { flex: 1 1 150px; min-width: 0; }
+.demo-search-fields > :has(input[type="number"]) { flex: .55 1 80px; }
+.demo-search-fields > :has([name="from"], [name="to"], [name="offer"]) { flex: 1.35 1 148px; }
+.demo-flights .demo-search-fields > :has([name="from"], [name="to"]) { flex-basis: 182px; }
+.demo-search-fields > :has([type="datetime-local"]) { flex-basis: 198px; }
+.demo-search-fields input, .demo-search-fields select { height: 50px; border-radius: 10px; }
+.demo-search-fields .search-submit { min-height: 50px; margin: 0; }
+
+.demo-results { display: grid; gap: 14px; }
+.demo-result {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(150px, .53fr);
+  align-items: center;
+  gap: clamp(14px, 2.5vw, 32px);
+  padding: clamp(16px, 2.2vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.demo-result-with-photo {
+  display: grid;
+  grid-template-columns: minmax(110px, 154px) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+.demo-offer-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  border-radius: 11px;
+  background: var(--public-wash);
+  object-fit: cover;
+}
+.demo-result h3, .demo-result h2 { margin-block: 3px 6px; font-size: clamp(1.17rem, 2vw, 1.45rem); overflow-wrap: anywhere; }
+.demo-provider { color: var(--brand-active); font-size: .875rem; font-weight: 700; }
+.demo-offer-description, .demo-result-details p { color: var(--muted); font-size: .94rem; }
+.demo-result-details { display: grid; gap: 3px; }
+.demo-result-details > strong { color: var(--ink); }
+.demo-result-price {
+  display: grid;
+  justify-items: end;
+  color: var(--muted);
+  font-size: .83rem;
+  text-align: right;
+}
+.demo-result-price > strong { color: var(--ink); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.demo-result-price > .button { margin-top: 10px; }
+
+.demo-checkout-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: 24px;
+}
+.demo-summary, .demo-checkout-form { padding: clamp(17px, 3vw, 30px); }
+.demo-summary {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--public-wash);
+}
+.demo-summary h2 { margin-top: 6px; font-size: 1.5rem; overflow-wrap: anywhere; }
+.demo-summary dl { display: grid; gap: 12px; margin-block: 20px; }
+.demo-summary dt { color: var(--muted); font-size: .86rem; }
+.demo-summary dd { color: var(--ink); font-weight: 700; }
+.demo-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-top: 16px; border-top: 1px solid #cddad4; }
+.demo-total strong { color: var(--ink); font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.demo-checkout-form .demo-payment-note { margin-top: 18px; padding: 12px; border-radius: 8px; background: var(--public-wash); font-size: .92rem; }
+.demo-confirmation { max-width: 680px; margin-inline: auto; }
+.demo-confirmation-icon {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 16px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--brand-tint);
+  color: var(--brand-active);
+  font-size: 1.5rem;
+}
+
+@media (max-width: 820px) {
+  .demo-result { grid-template-columns: minmax(0, 1fr) minmax(150px, .48fr); }
+  .demo-result-with-photo { grid-template-columns: minmax(88px, 126px) minmax(0, 1fr); }
+  .demo-result-details { grid-column: 1; grid-row: 2; }
+  .demo-result-price { grid-column: 2; grid-row: 1 / span 2; }
+}
+
+@media (max-width: 620px) {
+  .demo-heading {
+    background-image: linear-gradient(90deg, rgb(16 47 38 / 96%), rgb(16 47 38 / 82%)), url("/travel/hero.webp");
+  }
+  .demo-hotels .demo-heading, .demo-custom .demo-heading {
+    background-image: linear-gradient(90deg, rgb(16 47 38 / 96%), rgb(16 47 38 / 82%)), url("/travel/pokhara.webp");
+  }
+  .demo-search-fields > .search-field,
+  .demo-flights .demo-search-fields > :has([name="from"], [name="to"]) { flex-basis: calc(50% - 6px); }
+  .demo-search-fields > .search-submit { flex: 1 1 100%; }
+  .demo-checkout-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .demo-result { grid-template-columns: minmax(0, 1fr); }
+  .demo-result-with-photo { grid-template-columns: 100px minmax(0, 1fr); gap: 12px; }
+  .demo-result-details, .demo-result-price { grid-row: auto; grid-column: auto; }
+  .demo-result-price { justify-items: start; padding-top: 12px; border-top: 1px solid var(--line); text-align: left; }
+  .demo-result-price > .button { width: 100%; }
+}
+
+@media (max-width: 390px) {
+  .demo-search-fields > :has([type="datetime-local"]) { flex-basis: 100%; }
 }
