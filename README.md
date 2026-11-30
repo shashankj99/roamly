@@ -15,7 +15,7 @@ npm run dev -- --webpack
 
 Open [the website](http://localhost:3000), [Your trips](http://localhost:3000/account), [Agency sign-in](http://localhost:3000/staff/sign-in), or [Admin sign-in](http://localhost:3000/admin/sign-in).
 
-`db:seed` inserts the Everest Base Camp, Pokhara and Bali itineraries and preserves existing entries, including entries the agency has unpublished. Package prices are indicative. The seed also publishes sample flight schedules for the next 30 days, three sample hotel offers and three sample rental offers. Sample results support test reservations and sandbox checkout. Verified inventory published by the agency is available for direct travel reservations. There are no pre-created customer accounts or bookings. The seed lives in [data/catalogue.json](data/catalogue.json).
+`db:seed` inserts the Everest Base Camp, Pokhara and Bali itineraries and preserves existing entries, including entries the agency has unpublished. Package prices are indicative. The seed also publishes two daily economy departures in each of 10 route directions for the next 60 days, 15 hotel options across five destinations, and 16 vehicle rental options. Sample results support test reservations and sandbox checkout. Verified inventory published by the agency is available for direct travel reservations. The seed creates no customer accounts or bookings. The data lives in [data/catalogue.json](data/catalogue.json) and [data/direct-inventory.mjs](data/direct-inventory.mjs).
 
 ## Configure Gmail and checkout
 
@@ -77,7 +77,15 @@ Publish agency-approved rates, offers, policies and reviews. Newsletter signup s
 
 ## Deploy and verify
 
-1. Configure the HTTPS host, a persistent private SQLite location and the integrations above. Seed the catalogue and provision the named accounts.
+From the deployed project directory, use the same absolute SQLite path configured for the running app.
+
+```sh
+ROAMLY_DB_PATH=/absolute/path/to/roamly.sqlite npm run db:seed:production
+```
+
+Rerunning the command preserves existing listings and bookings, including staff edits and unpublished entries. It inserts missing departures for the next 60 days. New hotel and rental listings get a one-year availability window.
+
+1. Configure the HTTPS host, a persistent private SQLite location and the integrations above. Run the production seed command and provision the named accounts.
 2. Run `npm run lint`, `npm run build` and `npm run start`. Keep the database outside the app’s build output and public directory.
 3. Verify Gmail delivery and both workspace logins. On the test deployment, publish test inventory, make an NPR reservation, and complete checkout with each configured provider’s test wallet. Check the receipt in **Your trips** and the sandbox status in **Bookings**.
 4. Run `npm run db:backup -- /absolute/private/path/roamly-backup.sqlite` to create a verified SQLite snapshot. Test recovery against a separate database before replacing an active file.

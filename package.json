@@ -10,6 +10,7 @@
     "start": "next start",
     "lint": "eslint",
     "db:seed": "node scripts/seed.mjs",
+    "db:seed:production": "node scripts/seed.mjs --production",
     "admin:create": "node scripts/staff-account.mjs create-admin",
     "agent:create": "node scripts/staff-account.mjs create-agent",
     "staff:create": "node scripts/staff-account.mjs create",
