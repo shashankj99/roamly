@@ -18,5 +18,5 @@ export async function loginStaff(_previous: string, form: FormData): Promise<str
     return "Staff sign-in is temporarily unavailable. Try again shortly.";
   }
 
-  redirect("/staff/enquiries");
+  redirect("/staff/dashboard");
 }

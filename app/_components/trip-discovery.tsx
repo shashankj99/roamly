@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { quoteDate } from "./quote-terms";
+import { todayInNepal } from "./travel-dates";
 import { regions, tripPrice, type Trip } from "./trips";
 
 export function TripSearch({
@@ -16,9 +18,9 @@ export function TripSearch({
         <input id="destination-search" type="search" name="q" placeholder="Try Pokhara or Bali" defaultValue={query} maxLength={100} />
       </label>
       <label className="search-field search-region">
-        <span>Where to?</span>
+        <span>Region</span>
         <select name="region" defaultValue={region}>
-          <option value="">All destinations</option>
+          <option value="">All regions</option>
           {regions.map((option) => <option value={option.value} key={option.value}>{option.label}</option>)}
         </select>
       </label>
@@ -30,21 +32,18 @@ export function TripSearch({
   );
 }
 
-const catalogueImageSizes = "(max-width: 620px) calc(100vw - 36px), (max-width: 850px) 45vw, 380px";
-const featuredImageSizes = "(max-width: 500px) 100px, (max-width: 850px) 28vw, 176px";
-const leadImageSizes = "(max-width: 850px) calc(100vw - 36px), (max-width: 1248px) 50vw, 584px";
+const catalogueImageSizes = "(max-width: 620px) calc(100vw - 36px), (max-width: 850px) 45vw, 410px";
 
 export function TripCards({
   trips,
   returnQuery = "",
-  layout = "catalogue",
 }: {
   trips: Trip[];
   returnQuery?: string;
-  layout?: "catalogue" | "featured";
 }) {
+  const today = todayInNepal();
   return (
-    <ul className={layout === "featured" ? "trip-grid trip-grid-featured" : "trip-grid"}>
+    <ul className="trip-grid">
       {trips.map((trip, index) => (
         <li key={trip.slug}>
           <article className="trip-card">
@@ -53,8 +52,10 @@ export function TripCards({
                 <Image
                   src={trip.image}
                   alt={trip.imageAlt}
+                  width={typeof trip.image === "string" ? 1200 : undefined}
+                  height={typeof trip.image === "string" ? 800 : undefined}
                   loading={index === 0 ? "eager" : "lazy"}
-                  sizes={layout === "catalogue" ? catalogueImageSizes : index === 0 ? leadImageSizes : featuredImageSizes}
+                  sizes={catalogueImageSizes}
                 />
               </div>
               <div className="trip-content">
@@ -62,7 +63,11 @@ export function TripCards({
                 <h3>{trip.title}</h3>
                 <p className="trip-style">{trip.style}</p>
                 <p className="trip-summary">{trip.summary}</p>
-                <p className="trip-card-price">Example price <strong>{tripPrice(trip.price)}</strong><span> / person</span></p>
+                {trip.nextDeparture && trip.nextDeparture >= today && <p className="trip-card-departure">Next departure {quoteDate(trip.nextDeparture)}</p>}
+                <div className="trip-card-bottom">
+                  <p className="trip-card-price"><span>Indicative price</span><strong>{tripPrice(trip.price)}</strong> / person</p>
+                  <span className="trip-card-arrow" aria-hidden="true">→</span>
+                </div>
               </div>
             </Link>
           </article>

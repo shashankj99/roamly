@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { ActiveSiteNavigation, SiteNavigation } from "./site-navigation";
+import { agencyContact } from "@/app/_data/site-settings";
 
 function Wordmark() {
   return (
@@ -14,18 +17,20 @@ export function SiteHeader() {
     <header className="site-header">
       <div className="shell header-inner">
         <Wordmark />
-        <nav aria-label="Main navigation" className="site-nav">
-          <Link href="/packages">All trips</Link>
-          <Link href="/packages?region=nepal">Nepal</Link>
-          <Link href="/packages?region=international">International</Link>
-        </nav>
-        <Link className="button button-outline header-action" href="/#destination-search">Find a trip</Link>
+        <Suspense fallback={<SiteNavigation />}><ActiveSiteNavigation /></Suspense>
+        <div className="header-actions">
+          <Link className="header-help" href="/contact">Contact</Link>
+          <Link className="button button-outline" href="/account">Your trips</Link>
+        </div>
       </div>
     </header>
   );
 }
 
 const credits = [
+  { author: "Gurkhanabin", title: "Namche Bazaar", file: "Namche_Bazaar.jpg", license: "by/4.0" },
+  { author: "Johnnyadams13", title: "Phewa Lake in Pokhara", file: "Phewa_Lake_in_Pokhara,.jpg", license: "by-sa/4.0" },
+  { author: "Varenniabhargah", title: "Tanah Lot Temple, Bali, Indonesia", file: "Tanah_Lot_Temple,_Bali,_Indonesia.jpg", license: "by-sa/4.0" },
   { author: "Jone Jones", title: "Ama Dablam from the Pheriche valley", file: "Ama_Dablam_from_the_Pheriche_valley.jpg", license: "by-sa/3.0" },
   { author: "Vyacheslav Argenberg", title: "Ama Dablam and the Himalayas", file: "Ama_Dablam_and_the_Himalayas,_Mountains_of_Nepal.jpg", license: "by/4.0" },
   { author: "Innertruth108", title: "Phewa Lake, Pokhara", file: "Phewa-Lake_Pokhara.jpg", license: "by-sa/4.0" },
@@ -33,11 +38,37 @@ const credits = [
 ];
 
 export function SiteFooter() {
+  const { whatsapp } = agencyContact();
   return (
     <footer className="site-footer">
       <div className="shell footer-inner">
-        <Wordmark />
-        <Link href="/packages">Explore all trips</Link>
+        <div className="footer-brand">
+          <Wordmark />
+          <p>Trips in Nepal and abroad, with help from the Roamly travel team.</p>
+        </div>
+        <nav className="footer-links" aria-labelledby="footer-explore">
+          <h2 id="footer-explore">Explore</h2>
+          <Link href="/packages?region=nepal">Trips in Nepal</Link>
+          <Link href="/packages?region=international">International trips</Link>
+          <Link href="/vehicle-rentals">Vehicle rentals</Link>
+          <Link href="/travel-guides">Travel guides</Link>
+          <Link href="/services">Travel services</Link>
+        </nav>
+        <nav className="footer-links" aria-labelledby="footer-support">
+          <h2 id="footer-support">Help &amp; support</h2>
+          <Link href="/account">Your trips</Link>
+          <Link href="/faqs">FAQs</Link>
+          <Link href="/contact">Contact us</Link>
+          {whatsapp && <a href={whatsapp}>WhatsApp</a>}
+        </nav>
+        <nav className="footer-links" aria-labelledby="footer-about">
+          <h2 id="footer-about">About Roamly</h2>
+          <Link href="/about">About us</Link>
+          <Link href="/testimonials">Traveller reviews</Link>
+          <Link href="/privacy-policy">Privacy policy</Link>
+          <Link href="/terms-and-conditions">Terms and conditions</Link>
+          <Link href="/cancellation-and-refund-policy">Cancellation and refunds</Link>
+        </nav>
         <details className="photo-credits">
           <summary>Photo credits</summary>
           <ul>

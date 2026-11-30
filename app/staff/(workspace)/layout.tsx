@@ -6,7 +6,7 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
   return (
     <div className="staff-workspace">
       <aside className="staff-sidebar">
-        <Link className="staff-brand" href="/staff/enquiries">roamly<span>.</span><small>Staff workspace</small></Link>
+        <Link className="staff-brand" href="/staff/dashboard">roamly<span>.</span><small>Staff workspace</small></Link>
         <Suspense fallback={<StaffNavigationLinks />}>
           <StaffNavigation />
         </Suspense>

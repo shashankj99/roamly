@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { trips } from "@/app/_components/trips";
+import { getCatalogue } from "@/app/_data/package-catalogue";
 import { readEnquiryQueue } from "@/app/_data/staff-enquiries";
 import { enquiryStatuses, queueSearch, readQueueFilters } from "@/app/staff/enquiry-status";
 import { QueueTime, StaffAccount, StatusLabel } from "../queue-ui";
@@ -23,6 +23,7 @@ async function EnquiryQueue({ searchParams }: Pick<Props, "searchParams">) {
   const filters = readQueueFilters(await searchParams);
   const { query, status } = filters;
   const { staff, entries, count, currentPage, lastPage } = await readEnquiryQueue(filters);
+  const titles = new Map(getCatalogue({ includeHidden: true }).map(({ slug, title }) => [slug, title]));
   const returnSearch = queueSearch({ ...filters, page: currentPage });
 
   return (
@@ -64,7 +65,7 @@ async function EnquiryQueue({ searchParams }: Pick<Props, "searchParams">) {
                       <span className="staff-table-secondary staff-compact-time"><QueueTime value={entry.created_at} /></span>
                     </td>
                     <td>
-                      {trips.find((trip) => trip.slug === entry.package_slug)?.title ?? entry.package_slug}
+                      {titles.get(entry.package_slug) ?? entry.package_slug}
                       <span className="staff-table-secondary">{entry.traveller_count} {entry.traveller_count === 1 ? "traveller" : "travellers"}</span>
                     </td>
                     <td><QueueTime value={entry.created_at} /></td>

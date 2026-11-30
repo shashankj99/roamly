@@ -1,7 +1,7 @@
 const nepalDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kathmandu" });
 
-export function todayInNepal() {
-  return nepalDate.format(new Date());
+export function todayInNepal(date = new Date()) {
+  return nepalDate.format(date);
 }
 
 export function isCalendarDate(value: string) {

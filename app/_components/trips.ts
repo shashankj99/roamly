@@ -18,8 +18,11 @@ export type Trip = {
   style: string;
   days: number;
   price: number;
-  image: StaticImageData;
+  image: StaticImageData | string;
   imageAlt: string;
+  gallery?: { image: string; alt: string }[];
+  nextDeparture?: string;
+  terms?: string;
   summary: string;
   itinerary: { days: string; title: string; description: string }[];
   accommodation: string;

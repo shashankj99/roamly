@@ -4,12 +4,12 @@ import { randomBytes } from "node:crypto";
 import { connection } from "next/server";
 import { todayInNepal } from "@/app/_components/travel-dates";
 import type { QuoteTerms } from "@/app/_components/quote-terms";
-import { trips } from "@/app/_components/trips";
+import { getCatalogueTrip } from "@/app/_data/package-catalogue";
 import { getDatabase, writeTransaction } from "./database";
 import { requireStaff } from "./staff-session";
 
 type PublicQuote = QuoteTerms & { reference: string; packageTitle: string; acceptedAt: string | null };
-type PublishedQuote = PublicQuote & { awaitingResponse: number; bookingReference: string | null };
+type PublishedQuote = PublicQuote & { awaitingResponse: number; bookingReference: string | null; enquiryStatus: string };
 type StaffQuote = PublicQuote & {
   revision: number;
   token: string | null;
@@ -46,7 +46,9 @@ export async function readPublishedPackageQuote(token: string) {
   await connection();
 
   const quote = getDatabase().prepare(`
-    SELECT ${quoteColumns}, ${bookingReference}, shared_at IS NOT NULL AND EXISTS (
+    SELECT ${quoteColumns}, ${bookingReference},
+      (SELECT status FROM package_enquiries WHERE id = package_quotes.enquiry_id) AS enquiryStatus,
+      shared_at IS NOT NULL AND EXISTS (
       SELECT 1 FROM package_enquiries WHERE id = package_quotes.enquiry_id AND status = 'quotation_sent'
     ) AS awaitingResponse
     FROM package_quotes WHERE token = ?
@@ -69,7 +71,7 @@ export async function saveStaffPackageQuote({
     .get(enquiryReference);
   if (!enquiry) return false;
 
-  const packageTitle = trips.find((trip) => trip.slug === enquiry.package_slug)?.title ?? String(enquiry.package_slug);
+  const packageTitle = getCatalogueTrip(String(enquiry.package_slug), true)?.title ?? String(enquiry.package_slug);
   const reference = `QTE-${randomBytes(8).toString("hex").toUpperCase()}`;
   const token = finalize ? randomBytes(32).toString("base64url") : null;
   const now = new Date().toISOString();

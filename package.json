@@ -6,11 +6,14 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:memory": "NODE_OPTIONS='--max-old-space-size=2000' next build",
     "start": "next start",
     "lint": "eslint",
     "staff:create": "node scripts/staff-account.mjs create",
     "staff:disable": "node scripts/staff-account.mjs disable",
-    "staff:booking-access": "node scripts/staff-account.mjs booking-access"
+    "staff:booking-access": "node scripts/staff-account.mjs booking-access",
+    "site:content": "node scripts/site-content.mjs",
+    "staff:booking-management": "node scripts/staff-account.mjs booking-management"
   },
   "dependencies": {
     "next": "16.4.6",

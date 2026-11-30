@@ -15,7 +15,7 @@ const attemptLimit = 6;
 const verificationsLimit = 4;
 let activeVerifications = 0;
 
-type Staff = { id: number; name: string; canConfirmBookings: boolean };
+type Staff = { id: number; name: string; canConfirmBookings: boolean; canManageBookings: boolean };
 type Credentials = { id: number; password_salt: string; password_hash: string; failed_attempts: number; last_failed_at: number };
 
 function sessionHash(value: string) {
@@ -28,12 +28,15 @@ export const getStaff = cache(async (): Promise<Staff | null> => {
   if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
 
   const staff = getDatabase().prepare(`
-    SELECT users.id, users.name, users.can_confirm_bookings FROM staff_sessions AS sessions
+    SELECT users.id, users.name, users.can_confirm_bookings, users.can_manage_bookings FROM staff_sessions AS sessions
     JOIN staff_users AS users ON users.id = sessions.staff_id
     WHERE sessions.token_hash = ? AND sessions.expires_at > ? AND users.disabled_at IS NULL
   `).get(sessionHash(token), Date.now());
 
-  return staff ? { id: Number(staff.id), name: String(staff.name), canConfirmBookings: staff.can_confirm_bookings === 1 } : null;
+  return staff ? {
+    id: Number(staff.id), name: String(staff.name),
+    canConfirmBookings: staff.can_confirm_bookings === 1, canManageBookings: staff.can_manage_bookings === 1,
+  } : null;
 });
 
 export async function requireStaff() {

@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { trips } from "./app/_components/trips";
+import { getCatalogueTrip } from "./app/_data/package-catalogue";
 
 export function proxy(request: NextRequest) {
-  const encodedSlug = request.nextUrl.pathname.split("/")[2];
+  const [, , encodedSlug] = request.nextUrl.pathname.split("/");
+  if (!encodedSlug) return NextResponse.next();
   let slug: string;
   try {
     slug = decodeURIComponent(encodedSlug);
@@ -11,7 +12,7 @@ export function proxy(request: NextRequest) {
   }
 
   // Check the catalogue before a loading fallback can commit the HTTP status.
-  if (!trips.some((trip) => trip.slug === slug)) {
+  if (!getCatalogueTrip(slug)) {
     return NextResponse.rewrite(new URL("/404", request.url), { status: 404 });
   }
 

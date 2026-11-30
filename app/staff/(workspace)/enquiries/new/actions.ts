@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isManualEnquirySource, type EnquiryState } from "@/app/_components/enquiry-fields";
 import { readEnquirySubmission } from "@/app/_components/parse-enquiry";
-import { trips } from "@/app/_components/trips";
+import { getCatalogueTrip } from "@/app/_data/package-catalogue";
 import { savePackageEnquiry } from "@/app/_data/package-enquiries";
 import { requireStaff } from "@/app/_data/staff-session";
 
@@ -23,7 +23,7 @@ export async function createManualEnquiry(_previous: ManualEnquiryState, formDat
   const packageSlug = String(formData.get("packageSlug") ?? "").slice(0, 100);
   const source = String(formData.get("source") ?? "").slice(0, 20);
   const state = { ...failure, packageSlug, source };
-  const packageError = trips.some((trip) => trip.slug === packageSlug) ? undefined : "Choose a package.";
+  const packageError = getCatalogueTrip(packageSlug) ? undefined : "Choose a package.";
   const validSource = isManualEnquirySource(source);
   if (errors.name) errors.name = "Enter the traveller’s full name.";
   if (errors.email) errors.email = "Enter the traveller’s email address. They’ll use it to respond to the quote.";

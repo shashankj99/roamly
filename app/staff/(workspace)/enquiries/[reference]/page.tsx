@@ -3,11 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { enquirySourceLabel } from "@/app/_components/enquiry-fields";
-import { trips } from "@/app/_components/trips";
+import { getCatalogueTrip } from "@/app/_data/package-catalogue";
 import { readStaffEnquiry } from "@/app/_data/staff-enquiries";
 import { queueSearch, readQueueFilters } from "@/app/staff/enquiry-status";
 import { PreferredDate, QueueTime, StaffAccount, StatusLabel } from "../../queue-ui";
 import { ContactForm } from "./contact-form";
+import { BookingOperations } from "./booking-operations";
 import { QuotationPanel } from "./quotation-panel";
 
 type Props = PageProps<"/staff/enquiries/[reference]">;
@@ -29,7 +30,7 @@ async function EnquiryDetail({ params, searchParams }: Props) {
   if (!result) notFound();
 
   const { staff, enquiry, events } = result;
-  const trip = trips.find((item) => item.slug === enquiry.package_slug);
+  const trip = getCatalogueTrip(enquiry.package_slug, true);
   const returnSearch = queueSearch(readQueueFilters(await searchParams));
 
   return (
@@ -56,6 +57,7 @@ async function EnquiryDetail({ params, searchParams }: Props) {
             <div><dt>Email</dt><dd><a className="text-link" href={`mailto:${encodeURIComponent(enquiry.contact_email).replace("%40", "@")}`}>{enquiry.contact_email}</a></dd></div>
             <div><dt>Received</dt><dd><QueueTime value={enquiry.created_at} /></dd></div>
             <div><dt>Source</dt><dd>{enquirySourceLabel(enquiry.source)}</dd></div>
+            <div><dt>Assigned staff</dt><dd>{enquiry.assigned_staff_name ?? "Unassigned"}</dd></div>
           </dl>
           <h3>{enquiry.created_by_name ? "Request details" : "Traveller message"}</h3>
           <p className="staff-message">{enquiry.message ?? "No message provided."}</p>
@@ -66,7 +68,7 @@ async function EnquiryDetail({ params, searchParams }: Props) {
           <ol className="staff-timeline">
             {events.map((event) => (
               <li key={event.id}>
-                <StatusLabel status={event.status} />
+                {event.status === "assignment" ? <strong>Assignment updated</strong> : <StatusLabel status={event.status} />}
                 <p>{event.name} · <QueueTime value={event.created_at} /></p>
                 {event.note && <p className="staff-message">{event.note}</p>}
               </li>
@@ -84,6 +86,10 @@ async function EnquiryDetail({ params, searchParams }: Props) {
           preferredDate={enquiry.preferred_date} travellers={enquiry.traveller_count}
           status={enquiry.status} inclusions={trip?.inclusions ?? []} canConfirmBookings={staff.canConfirmBookings}
         />
+      )}
+      {staff.canManageBookings && (
+        <BookingOperations enquiryId={enquiry.id} reference={reference} status={enquiry.status}
+          returnSearch={returnSearch} assignedId={enquiry.assigned_staff_id} />
       )}
     </>
   );

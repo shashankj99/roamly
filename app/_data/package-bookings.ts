@@ -12,30 +12,31 @@ type BookingListEntry = Pick<QuoteTerms, "departure" | "travellers" | "currency"
   contactName: string;
   packageTitle: string;
   confirmedAt: string;
+  status: string;
 };
 
 const pageSize = 25;
 
-export async function readStaffPackageBookings({ query, page }: { query: string; page: number }) {
+export async function readStaffPackageBookings({ query, page, status }: { query: string; page: number; status: "confirmed" | "cancelled" | null }) {
   const staff = await requireStaff();
   const database = getDatabase();
   const matchingBookings = `
     FROM package_bookings AS b
     JOIN package_quotes AS q ON q.enquiry_id = b.enquiry_id
     JOIN package_enquiries AS e ON e.id = b.enquiry_id
-    WHERE e.status = 'confirmed' AND (
+    WHERE ($status IS NULL OR e.status = $status) AND (
       $term = '' OR instr(lower(b.reference), $term) > 0 OR instr(lower(e.contact_name), $term) > 0
       OR instr(lower(e.contact_email), $term) > 0 OR instr(lower(q.package_title), $term) > 0
     )
   `;
-  const filters = { $term: query.toLowerCase() };
+  const filters = { $term: query.toLowerCase(), $status: status };
   const count = Number(database.prepare(`SELECT count(*) AS count ${matchingBookings}`).get(filters)?.count ?? 0);
   const lastPage = Math.max(1, Math.ceil(count / pageSize));
   const currentPage = Math.min(page, lastPage);
   const entries = database.prepare(`
     SELECT b.reference, e.reference AS enquiryReference, e.contact_name AS contactName,
       q.package_title AS packageTitle, q.departure, q.traveller_count AS travellers,
-      q.currency, q.total_minor AS totalMinor, b.confirmed_at AS confirmedAt
+      q.currency, q.total_minor AS totalMinor, b.confirmed_at AS confirmedAt, e.status
     ${matchingBookings}
     ORDER BY b.confirmed_at DESC, b.enquiry_id DESC LIMIT ? OFFSET ?
   `).all(filters, pageSize, (currentPage - 1) * pageSize) as BookingListEntry[];

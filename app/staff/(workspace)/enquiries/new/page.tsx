@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { todayInNepal } from "@/app/_components/travel-dates";
-import { trips } from "@/app/_components/trips";
+import { getCatalogue } from "@/app/_data/package-catalogue";
 import { requireStaff } from "@/app/_data/staff-session";
 import { StaffAccount } from "../../queue-ui";
 import { ManualEnquiryForm } from "./manual-enquiry-form";
@@ -38,7 +38,7 @@ async function NewEnquiry() {
         <ManualEnquiryForm
           submissionId={randomUUID()}
           earliestDate={todayInNepal()}
-          packages={trips.map(({ slug, title }) => ({ slug, title }))}
+          packages={getCatalogue().map(({ slug, title }) => ({ slug, title }))}
         />
       </section>
     </>

@@ -24,6 +24,8 @@ type Enquiry = QueueEntry & {
   message: string | null;
   source: string;
   created_by_name: string | null;
+  assigned_staff_id: number | null;
+  assigned_staff_name: string | null;
 };
 
 type Event = { id: string; name: string; status: string; note: string | null; created_at: string };
@@ -58,8 +60,10 @@ export async function readStaffEnquiry(reference: string) {
   const database = getDatabase();
   const enquiry = database.prepare(`
     SELECT e.id, e.reference, e.package_slug, e.contact_name, e.contact_email, e.preferred_date,
-           e.traveller_count, e.message, e.source, e.status, e.created_at, staff.name AS created_by_name
+           e.traveller_count, e.message, e.source, e.status, e.created_at, staff.name AS created_by_name,
+           e.assigned_staff_id, assignee.name AS assigned_staff_name
     FROM package_enquiries AS e LEFT JOIN staff_users AS staff ON staff.id = e.created_by_staff_id
+    LEFT JOIN staff_users AS assignee ON assignee.id = e.assigned_staff_id
     WHERE e.reference = ?
   `).get(reference) as Enquiry | undefined;
   if (!enquiry) return null;
@@ -71,6 +75,8 @@ export async function readStaffEnquiry(reference: string) {
     UNION ALL
     SELECT 'quote-response', 'Traveller', 'pending_confirmation', 'Asked to proceed with the quotation.', accepted_at, NULL
     FROM package_quotes WHERE enquiry_id = ? AND accepted_at IS NOT NULL
+      AND NOT EXISTS (SELECT 1 FROM package_enquiry_events AS events
+        WHERE events.enquiry_id = package_quotes.enquiry_id AND events.status = 'pending_confirmation')
     ORDER BY created_at DESC, sort_id DESC
   `).all(enquiry.id, enquiry.id) as Event[];
 

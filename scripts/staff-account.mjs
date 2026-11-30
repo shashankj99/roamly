@@ -9,9 +9,9 @@ const value = process.argv[4]?.trim();
 const validEmail = email && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email);
 const validOperation = operation === "disable"
   || (operation === "create" && value && value.length <= 120)
-  || (operation === "booking-access" && (value === "grant" || value === "revoke"));
+  || (["booking-access", "booking-management"].includes(operation) && (value === "grant" || value === "revoke"));
 if (!validEmail || !validOperation) {
-  console.error('Use staff:create -- email "Full Name", staff:disable -- email, or staff:booking-access -- email grant|revoke.');
+  console.error('Use staff:create -- email "Full Name", staff:disable -- email, staff:booking-access -- email grant|revoke, or staff:booking-management -- email grant|revoke.');
   process.exit(1);
 }
 
@@ -30,15 +30,17 @@ if (operation === "disable") {
     process.exit(1);
   }
   console.log(`Staff access disabled for ${email}.`);
-} else if (operation === "booking-access") {
+} else if (operation === "booking-access" || operation === "booking-management") {
+  const column = operation === "booking-access" ? "can_confirm_bookings" : "can_manage_bookings";
   const result = database.prepare(`
-    UPDATE staff_users SET can_confirm_bookings = ? WHERE email = ? AND disabled_at IS NULL
+    UPDATE staff_users SET ${column} = ? WHERE email = ? AND disabled_at IS NULL
   `).run(value === "grant" ? 1 : 0, email);
   if (!result.changes) {
     console.error("No active staff account found for that email.");
     process.exit(1);
   }
-  console.log(`Booking confirmation access ${value === "grant" ? "granted" : "revoked"} for ${email}.`);
+  const permission = operation === "booking-access" ? "Booking confirmation" : "Booking management";
+  console.log(`${permission} access ${value === "grant" ? "granted" : "revoked"} for ${email}.`);
 } else {
   const password = randomBytes(18).toString("base64url");
   const salt = randomBytes(16).toString("hex");

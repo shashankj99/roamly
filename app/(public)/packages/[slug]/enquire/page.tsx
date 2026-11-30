@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { trips } from "@/app/_components/trips";
+import { getCatalogueTrip } from "@/app/_data/package-catalogue";
 import { hasWebsitePackageEnquiry } from "@/app/_data/package-enquiries";
 import { todayInNepal } from "@/app/_components/travel-dates";
 import { EnquiryForm } from "./enquiry-form";
@@ -50,8 +51,9 @@ export default function EnquiryPage(props: PageProps<"/packages/[slug]/enquire">
 }
 
 async function PackageEnquiry({ params, searchParams }: PageProps<"/packages/[slug]/enquire">) {
+  await connection();
   const { slug } = await params;
-  const trip = trips.find((item) => item.slug === slug);
+  const trip = getCatalogueTrip(slug);
   if (!trip) notFound();
 
   return (
@@ -67,7 +69,7 @@ async function PackageEnquiry({ params, searchParams }: PageProps<"/packages/[sl
       <div className="enquiry-layout">
         <aside className="enquiry-trip" aria-labelledby="enquiry-trip-heading">
           <div className="enquiry-photo">
-            <Image src={trip.image} alt="" loading="eager" sizes="(max-width: 700px) 96px, 340px" />
+            <Image src={trip.image} alt="" width={typeof trip.image === "string" ? 900 : undefined} height={typeof trip.image === "string" ? 600 : undefined} loading="eager" sizes="(max-width: 700px) 96px, 340px" />
           </div>
           <div className="enquiry-trip-copy">
             <h2 id="enquiry-trip-heading">{trip.title}</h2>

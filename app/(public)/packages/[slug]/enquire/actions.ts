@@ -2,7 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
-import { trips } from "@/app/_components/trips";
+import { getCatalogueTrip } from "@/app/_data/package-catalogue";
 import { savePackageEnquiry } from "@/app/_data/package-enquiries";
 import type { EnquiryState } from "@/app/_components/enquiry-fields";
 import { readEnquirySubmission } from "@/app/_components/parse-enquiry";
@@ -15,7 +15,7 @@ export async function submitPackageEnquiry(
   const { verifiedId, failure, errors, travellers } = readEnquirySubmission(formData);
   const { fields } = failure;
 
-  if (!trips.some((trip) => trip.slug === slug)) {
+  if (!getCatalogueTrip(slug)) {
     return { ...failure, message: "This travel package is unavailable. Choose a package from the catalogue." };
   }
 

@@ -4,6 +4,8 @@ export const enquiryStatuses = {
   quotation_sent: "Quotation sent",
   pending_confirmation: "Pending confirmation",
   confirmed: "Confirmed",
+  rejected: "Rejected",
+  cancelled: "Cancelled",
 } as const;
 
 export type EnquiryStatus = keyof typeof enquiryStatuses;

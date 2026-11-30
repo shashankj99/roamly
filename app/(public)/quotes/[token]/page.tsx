@@ -67,7 +67,13 @@ async function PublishedQuote({ params }: Pick<Props, "params">) {
               <p>{quoteAmount(quote.totalMinor, quote.currency)}</p>
             </section>
             <section className="quote-response" aria-labelledby="quote-response">
-              {quote.bookingReference ? (
+              {quote.enquiryStatus === "cancelled" || quote.enquiryStatus === "rejected" ? (
+                <>
+                  <h2 id="quote-response">{quote.enquiryStatus === "cancelled" ? "Booking cancelled" : "Booking request declined"}</h2>
+                  {quote.bookingReference && <p className="quote-booking-reference">Booking reference <strong>{quote.bookingReference}</strong></p>}
+                  <p>Contact the travel team if you have questions about this trip.</p>
+                </>
+              ) : quote.bookingReference ? (
                 <>
                   <h2 id="quote-response">Booking confirmed</h2>
                   <p className="quote-booking-reference">Booking reference <strong>{quote.bookingReference}</strong></p>
