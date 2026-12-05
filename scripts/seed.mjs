@@ -5,13 +5,18 @@ import { writeTransaction } from "../app/_data/database.ts";
 import { saveSiteContent } from "../app/_data/site-content.mjs";
 import { flights, hotels, rentals } from "../data/direct-inventory.mjs";
 
-if (process.argv.includes("--production") && !isAbsolute(process.env.ROAMLY_DB_PATH ?? "")) {
-  console.error("Set ROAMLY_DB_PATH to the absolute SQLite path used by the production app.");
-  process.exit(1);
+const production = process.argv.includes("--production");
+const envFiles = production
+  ? [".env.production.local", ".env.local", ".env.production", ".env"]
+  : [".env.local", ".env"];
+
+for (const file of envFiles) {
+  if (existsSync(file)) process.loadEnvFile(file);
 }
 
-for (const file of [".env.local", ".env"]) {
-  if (existsSync(file)) process.loadEnvFile(file);
+if (production && !isAbsolute(process.env.ROAMLY_DB_PATH ?? "")) {
+  console.error("Set ROAMLY_DB_PATH to the absolute SQLite path used by the production app.");
+  process.exit(1);
 }
 
 const catalogue = JSON.parse(readFileSync(new URL("../data/catalogue.json", import.meta.url), "utf8"));

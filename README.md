@@ -77,10 +77,10 @@ Publish agency-approved rates, offers, policies and reviews. Newsletter signup s
 
 ## Deploy and verify
 
-From the deployed project directory, use the same absolute SQLite path configured for the running app.
+From the deployed project directory, set `ROAMLY_DB_PATH` to the running app's absolute SQLite path in `.env.local` or your production environment, then run:
 
 ```sh
-ROAMLY_DB_PATH=/absolute/path/to/roamly.sqlite npm run db:seed:production
+npm run db:seed:production
 ```
 
 Rerunning the command preserves existing listings and bookings, including staff edits and unpublished entries. It inserts missing departures for the next 60 days. New hotel and rental listings get a one-year availability window.
