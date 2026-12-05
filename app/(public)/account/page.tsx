@@ -12,6 +12,8 @@ import { availableGateways } from "@/app/_data/sandbox-gateways";
 import { getCatalogue } from "@/app/_data/package-catalogue";
 import { customerLoginAvailable } from "@/app/_data/customer-account";
 import { readCustomerTrips } from "@/app/_data/customer-trips";
+import { recentSabreRuns } from "@/app/_data/sabre-sandbox";
+import { SabreTotal } from "../_sabre/search";
 import { enquiryStatus, enquiryStatuses } from "@/app/staff/enquiry-status";
 import { signOutCustomer, updateProfile } from "./actions";
 import { CustomerSignInForm } from "./sign-in-form";
@@ -74,6 +76,7 @@ async function Account({ searchParams }: Pick<PageProps<"/account">, "searchPara
     </>,
   }));
   const records = [...directItems, ...packageItems, ...rentalItems];
+  const sabreReservations = customer.sitewide ? recentSabreRuns({ customerId: customer.id }) : [];
 
   return (
     <>
@@ -85,6 +88,17 @@ async function Account({ searchParams }: Pick<PageProps<"/account">, "searchPara
         <div>
           <TripSection title="Upcoming trips and requests" records={records.filter(({ upcoming }) => upcoming)} empty="You have no upcoming trips or open requests." />
           <TripSection title="Trip history" records={records.filter(({ upcoming }) => !upcoming)} empty="Past and closed trips will appear here." />
+          <section id="sabre-reservations" className="account-trips" aria-labelledby="sabre-reservations-title">
+            <h2 id="sabre-reservations-title">Sabre test reservations</h2>
+            {sabreReservations.length ? <ul>{sabreReservations.map((entry) => <li className="resource-card" key={entry.id}>
+              <h3>{entry.summary?.title ?? bookingServices[entry.service].label}</h3>
+              <p>{entry.mode === "cert" ? "Sabre CERT" : "Sabre demo"} · {
+                entry.state === "cancelled" ? "Cancelled" : entry.state === "booked" && entry.receipt?.confirmed ? "Reserved" : "Needs review"
+              }{entry.receipt && ` · ${entry.receipt.locator}`}</p>
+              {entry.summary && <><p>{entry.summary.details}</p><p>Checked total <SabreTotal total={entry.summary.total} /></p></>}
+              <Link className="text-link" href={`${bookingServices[entry.service].href}?inventory=sabre&run=${entry.id}`}>View test reservation</Link>
+            </li>)}</ul> : <p>Your Sabre test reservations will appear here.</p>}
+          </section>
           <section className="resource-card" aria-labelledby="account-payments">
             <h2 id="account-payments">Payment history</h2>
             {payments.length ? <ul className="account-payments">{payments.map((payment, index) => <li key={index}>

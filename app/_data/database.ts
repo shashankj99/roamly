@@ -374,6 +374,47 @@ const migrations = [
     CREATE UNIQUE INDEX direct_inventory_starter_key ON direct_inventory (starter_key);
     ALTER TABLE direct_bookings ADD COLUMN is_sample INTEGER NOT NULL DEFAULT 0 CHECK (is_sample IN (0, 1));
   `,
+  `
+    CREATE TABLE sabre_sandbox_runs (
+      id TEXT PRIMARY KEY,
+      staff_id INTEGER NOT NULL REFERENCES staff_users (id),
+      mode TEXT NOT NULL CHECK (mode IN ('demo', 'cert')),
+      service TEXT NOT NULL CHECK (service IN ('flights', 'hotels')),
+      state TEXT NOT NULL CHECK (state IN ('searched', 'priced', 'booking', 'booked', 'cancelling', 'cancelled')),
+      version INTEGER NOT NULL DEFAULT 0,
+      updated_at INTEGER NOT NULL,
+      expires_at INTEGER NOT NULL,
+      offers TEXT NOT NULL,
+      quote TEXT,
+      receipt TEXT
+    ) STRICT;
+    CREATE INDEX sabre_sandbox_runs_staff ON sabre_sandbox_runs (staff_id, mode, updated_at DESC);
+  `,
+  `
+    ALTER TABLE sabre_sandbox_runs RENAME TO sabre_sandbox_staff_runs;
+    CREATE TABLE sabre_sandbox_runs (
+      id TEXT PRIMARY KEY,
+      staff_id INTEGER REFERENCES staff_users (id),
+      customer_id INTEGER REFERENCES customer_users (id),
+      mode TEXT NOT NULL CHECK (mode IN ('demo', 'cert')),
+      service TEXT NOT NULL CHECK (service IN ('flights', 'hotels')),
+      state TEXT NOT NULL CHECK (state IN ('searched', 'priced', 'booking', 'booked', 'cancelling', 'cancelled')),
+      version INTEGER NOT NULL DEFAULT 0,
+      updated_at INTEGER NOT NULL,
+      expires_at INTEGER NOT NULL,
+      offers TEXT NOT NULL,
+      quote TEXT,
+      receipt TEXT,
+      summary TEXT,
+      CHECK ((staff_id IS NULL) <> (customer_id IS NULL))
+    ) STRICT;
+    INSERT INTO sabre_sandbox_runs (id, staff_id, mode, service, state, version, updated_at, expires_at, offers, quote, receipt)
+      SELECT id, staff_id, mode, service, state, version, updated_at, expires_at, offers, quote, receipt
+      FROM sabre_sandbox_staff_runs;
+    DROP TABLE sabre_sandbox_staff_runs;
+    CREATE INDEX sabre_sandbox_runs_staff ON sabre_sandbox_runs (staff_id, mode, updated_at DESC);
+    CREATE INDEX sabre_sandbox_runs_customer ON sabre_sandbox_runs (customer_id, updated_at DESC);
+  `,
 ];
 
 let database: DatabaseSync | undefined;

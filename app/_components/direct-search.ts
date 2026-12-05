@@ -48,6 +48,7 @@ export function searchParamsForBooking(search: DirectQuery) {
 
 
 export function bookingReturnPath(value: unknown) {
-  return typeof value === "string" && value.length <= 1600 && /^\/book\/(?:flights|hotels|rentals)\?[^#\r\n]*$/.test(value)
-    ? value : null;
+  if (typeof value !== "string" || value.length > 1600) return null;
+  if (/^\/book\/(?:flights|hotels|rentals)\?[^#\r\n]*$/.test(value)) return value;
+  return /^\/(?:flight|hotel)-services\?inventory=sabre(?:&run=[a-f0-9-]{36})?$/.test(value) ? value : null;
 }

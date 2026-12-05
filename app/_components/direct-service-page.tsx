@@ -8,6 +8,7 @@ import { nepalNow, rentalTime } from "./rental-terms";
 import { todayInNepal } from "./travel-dates";
 import { readDirectOffers, type DirectInventory } from "@/app/_data/direct-booking";
 import { getDatabase } from "@/app/_data/database";
+import { CustomerSabreSearch } from "@/app/(public)/_sabre/search";
 
 type Props = { service: BookingService; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -26,6 +27,12 @@ export function DirectServicePage({ service, searchParams }: Props) {
 async function SearchResults({ service, searchParams }: Props) {
   await connection();
   const raw = await searchParams;
+  if (service !== "rentals" && raw.inventory === "sabre") {
+    return <>
+      <div className="shell catalogue-search"><InventoryNavigation service={service} sabre /></div>
+      <CustomerSabreSearch service={service} runId={typeof raw.run === "string" ? raw.run : undefined} />
+    </>;
+  }
   const submitted = Object.hasOwn(raw, "start");
   const today = todayInNepal();
   const dateAfter = (days: number) => new Date(Date.parse(today) + days * 86_400_000).toISOString().slice(0, 10);
@@ -48,6 +55,7 @@ async function SearchResults({ service, searchParams }: Props) {
   const locations = [...new Set(rows.flatMap((item) => [String(item.origin), String(item.destination)]).filter(Boolean))].sort();
   return <>
     <div className="shell catalogue-search">
+      {service !== "rentals" && <InventoryNavigation service={service} />}
       <DirectSearchForm key={JSON.stringify(search)} service={service} search={search} locations={locations} minimum={service === "rentals" ? nepalNow() : todayInNepal()} />
       {service === "rentals" && <p className="search-hint">Pickup and return times are in Nepal local time.</p>}
     </div>
@@ -67,4 +75,12 @@ async function SearchResults({ service, searchParams }: Props) {
         })}</ul> : <p>Try a different date or location.</p>}
     </section>}
   </>;
+}
+
+function InventoryNavigation({ service, sabre = false }: { service: "flights" | "hotels"; sabre?: boolean }) {
+  const path = bookingServices[service].href;
+  return <nav className="booking-inventory" aria-label="Booking inventory">
+    <Link href={path} aria-current={!sabre ? "page" : undefined}>Agency inventory</Link>
+    <Link href={`${path}?inventory=sabre`} aria-current={sabre ? "page" : undefined}>Sabre test search</Link>
+  </nav>;
 }

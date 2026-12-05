@@ -30,6 +30,7 @@ export function StaffNavigationLinks({ pathname, siteAccess, bookingManagement, 
       {bookingManagement && <Link href="/staff/customers" aria-current={pathname === "/staff/customers" ? "page" : undefined} prefetch={false}>Customers</Link>}
       {siteAccess && <Link href="/staff/inventory" aria-current={pathname === "/staff/inventory" ? "page" : undefined} prefetch={false}>Bookable inventory</Link>}
       {siteAccess && <Link href="/staff/site-content" aria-current={pathname === "/staff/site-content" ? "page" : undefined} prefetch={false}>Site content</Link>}
+      {admin && <Link href="/staff/sabre" aria-current={pathname === "/staff/sabre" ? "page" : undefined} prefetch={false}>Sabre sandbox</Link>}
     </nav>
   );
 }

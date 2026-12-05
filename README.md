@@ -69,6 +69,25 @@ Booking managers can record completed offline package payments or refunds and se
 
 To enable private file exchange, set `ROAMLY_BOOKING_DOCUMENTS=enabled` after agreeing access and retention with the agency. Booking managers can upload one agency-issued invoice PDF and open a request for one traveller PDF per booking. Each file can be up to 768 KB. Booking managers and the traveller who owns the booking can access the files. Files are stored in SQLite and included in backups.
 
+## Demo Sabre flight and hotel reservations
+
+Sign in as an administrator and open **Sabre sandbox** in the sidebar or go to `/staff/sabre`. The default `ROAMLY_SABRE_MODE=demo` runs with simulated data and needs no Sabre credentials. Try DFW to LAX under **Flights** or a two-night stay near DFW under **Hotels**. Search, check the updated price, create a sample reservation, then cancel it. Recent reservations remain available in the sandbox.
+
+Customers can select **Sabre test search** on the public **Flights** and **Hotels** pages. They use their Roamly account to search, check prices, and create and cancel their own test reservations. Those records appear under **Sabre test reservations** on **Your trips**. The agency inventory is also available from both pages.
+
+The walkthrough covers a one-way nonstop ATPCO flight for one adult or one hotel room for one adult. Flight reservations are unticketed. CERT requests use a synthetic traveller and contact details. Test reservations have no Roamly checkout.
+
+### Connect to Sabre CERT
+
+1. Create a Sabre Developer Hub account and look for test credentials in **My Applications**. Free credentials cover a subset of REST APIs. Verify that your test account has access to the air shopping, lodging, and Booking Management operations before relying on a full walkthrough. Sabre can provision additional access. [Sabre token setup](https://developer.sabre.com/guide/get-token/get-token)
+2. In `.env.local` or the server’s secret configuration, set `ROAMLY_SABRE_MODE=cert` and the issued `SABRE_CERT_EPR`, `SABRE_CERT_PASSWORD`, `SABRE_CERT_DOMAIN`, and `SABRE_CERT_PCC`. For a Developer Hub test user ID in the form `V1:<EPR>:<group>:<domain>`, set `SABRE_CERT_AUTH_GROUP` to the group in that ID and `SABRE_CERT_PCC` to the separate shopping PCC. Developer Hub credentials use OAuth v2. If Sabre provisions application credentials, set both `SABRE_CERT_CLIENT_ID` and `SABRE_CERT_CLIENT_SECRET` to use OAuth v3. Restart the server. All requests go to `api.cert.platform.sabre.com`. [OAuth v2](https://developer.sabre.com/rest-api/oauth-token-create-rest-api/v2) · [OAuth v3](https://developer.sabre.com/rest-api/oauth-token-create-rest-api/v3)
+3. For hotel reservations, set the `SABRE_CERT_AGENCY_*` address fields in [.env.example](.env.example). The app supports late-arrival rates and, with `SABRE_CERT_HOTEL_TEST_VISA_EXPIRY` set to a valid test expiry in `YYYY-MM` format, guarantee or deposit rates that accept Visa. The app uses the synthetic Visa from Sabre’s CERT example. [Sabre hotel booking example](https://developer.sabre.com/product-collection/mcp-server/1.0/examples/sample-prompts-hotel.html)
+4. Run search, price check, creation, and cancellation for both services. Record the Sabre locator and any supplier locator. If an action reports **needs review**, check the result in Sabre using the locator or the Run ID before attempting another reservation. The conversation IDs are `roamly-book-<run-id>` and `roamly-cancel-<run-id>`.
+
+Hotel Availability can return HTTP 200 with warning `WARN.5276` when the authenticated account lacks access to the requested hotel shopping PCC. Ask Sabre to enable lodging for that CERT account before testing hotel pricing and booking.
+
+API contracts verified against Sabre’s published schemas on December 5, 2026. [Flight Shop v1](https://developer.sabre.com/rest-api/flightshop-api/v1) · [Flight Check v1](https://developer.sabre.com/rest-api/flightcheck-api/v1) · [Get Hotel Avail v5.0](https://developer.sabre.com/rest-api/get-hotel-avail/v5.0) · [Hotel Price Check v5](https://developer.sabre.com/rest-api/hotel-price-check/v5) · [Booking Management v1](https://developer.sabre.com/rest-api/booking-management-api/v1)
+
 ## Publish agency content
 
 Admins and authorized staff can open **Site content** to edit travel packages, maintain legacy rental records, publish homepage banners or promotions, add traveller reviews, and update policy pages. Choose an entry from the list, make changes in the form and save. Use **Visibility** to show or hide an entry. For a new package, add itinerary stops and choose a cover and optional gallery photos from **Photo library**. Photos can be uploaded directly as JPEG, PNG or WebP files up to 4 MB.

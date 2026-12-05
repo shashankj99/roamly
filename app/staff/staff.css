@@ -92,6 +92,17 @@
 .staff-account button { white-space: nowrap; }
 .staff-panel { min-width: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
 
+.sabre-mode { margin-bottom: 16px; }
+.sabre-panel { display: grid; gap: 12px; margin-block: 16px; }
+.sabre-panel :is(ul, h3, p) { margin: 0; }
+.sabre-form, .sabre-fields { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.sabre-fields { flex: 1 1 100%; }
+.sabre-fields label { display: grid; flex: 1 1 160px; min-width: 0; gap: 6px; }
+.sabre-fields input { min-width: 0; width: 100%; }
+.sabre-results { list-style: none; padding: 0; }
+.sabre-results li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px; border-top: 1px solid var(--line); }
+.sabre-results li div { display: grid; gap: 4px; }
+
 .staff-filters {
   display: flex;
   flex-wrap: wrap;

@@ -298,6 +298,14 @@
 .booking-search-hero h1, .booking-search-hero p { color: white; }
 .booking-search-hotels { background-image: linear-gradient(110deg, rgb(11 52 41 / 94%), rgb(15 52 43 / 66%)), url("/travel/phewa.webp"); }
 .booking-search-form { padding: clamp(14px, 2vw, 22px); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 8px 28px rgb(15 31 25 / 9%); }
+.booking-inventory { display: flex; flex-wrap: wrap; gap: 4px; width: fit-content; padding: 4px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.booking-inventory a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 14px; border-radius: 8px; color: var(--ink); font-weight: 700; }
+.booking-inventory a[aria-current="page"] { background: #ecf8f2; color: #066a4a; }
+.booking-inventory a:hover { text-decoration: underline; }
+.booking-sabre-search { margin-bottom: 24px; }
+.booking-sabre-search p { margin: 4px 0 14px; color: var(--muted); }
+.booking-sabre-detail { display: grid; justify-items: start; gap: 8px; }
+.booking-sabre-detail form, .booking-result-price form { margin: 0; }
 .booking-search-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 146px), 1fr)); gap: 12px; align-items: end; }
 .booking-search-fields .booking-date-field { min-width: 0; }
 .booking-search-fields input, .booking-search-fields select { width: 100%; min-width: 0; max-width: 100%; }
